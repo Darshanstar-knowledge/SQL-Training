@@ -1,0 +1,818 @@
+--SQL Assignment 33
+
+    --Assignment 1:
+
+        --creating database
+
+            --creating a car_xchange_db
+            create database car_xchange_db
+
+            --checking available dbs:
+            exec sp_databases
+
+            --using the car_exchange_db:
+            use car_xchange_db
+
+            --checking current db
+            select db_name()
+
+        --creating tables
+
+            --creating manufacturers table
+            --PK: maname 
+            create table manufacturers(
+                maname varchar(25) primary key,
+                location varchar(100) not null
+            )
+
+            --create models table
+            --PK: mid  FK:maname(from manufacturers)
+            create table models(
+                mid int identity(100,1) primary key,
+                maname  varchar(25),
+                model varchar(100) not null unique
+
+                foreign key(maname) 
+                references manufacturers(maname)
+            )
+
+            --creating cars table
+            --PK:cid FK:mid(from models)
+            create table cars(
+                cid int identity(200,1) primary key,
+                mid int ,
+                cyear int check(cyear<=year(getdate()))
+                foreign key(mid) references models(mid)
+            )
+
+            --creating buyers table
+            --PK:bid
+            create table buyers(
+                bid int identity(300,1) primary key,
+                bname varchar(100) not null,
+                bcity varchar(50) not null,
+                age int not null check(age>=18)
+            )
+
+            --creating salesperson table
+            --PK: sid
+            create table salespeople(
+                sid int identity(400,1) primary key,
+                sname varchar(100) not null,
+                years_employed int check(years_employed>=0)
+            )
+
+            --creating transactions table
+            --FK: bid(from buyers) , cid(from cars) ,sid(from salespeople)
+            create table transactions(
+                tid int identity(500,1) primary key ,
+                bid int,
+                cid int,
+                sid int,
+                amount decimal(10,2) not null check(amount>0),
+                t_month int not null check(t_month between 1 and 12),
+                t_day int not null check(t_day between 1 and 31),
+                t_year int not null check(t_year<=year(getdate()))
+
+                foreign key (bid) references buyers(bid),
+                foreign key (cid) references cars(cid),
+                foreign key (sid) references salespeople(sid),	
+            )
+
+        --Inserting the data :
+
+            --inserting data in the  manufacturers table
+            insert into manufacturers(maname , location)
+            values ('Ford', 'USA'),
+            ('Toyota', 'Japan'),
+            ('Honda', 'Japan'),
+            ('BMW', 'Germany'),
+            ('Tesla', 'USA'),
+            ('Audi', 'Germany'),
+            ('Mercedes-Benz', 'Germany'),
+            ('Hyundai', 'South Korea'),
+            ('Nissan', 'Japan'),
+            ('Volkswagen', 'Germany'),
+            ('Chevrolet', 'USA'),
+            ('Kia', 'South Korea'),
+            ('Mazda', 'Japan'),
+            ('Subaru', 'Japan'),
+            ('Volvo', 'Sweden'),
+            ('Tata' , 'India')
+
+
+
+            --inserting data into models table
+            insert into models(maname , model)
+            values('Ford', 'Mustang'),   
+            ('Ford', 'F-150'),
+            ('Toyota', 'Camry'),
+            ('Toyota', 'Corolla'),
+            ('Honda', 'Civic'),
+            ('BMW', '3 Series'),
+            ('Tesla', 'Model 3'),
+            ('Audi', 'A4'),
+            ('Mercedes-Benz', 'C-Class'),
+            ('Hyundai', 'Elantra'),
+            ('Nissan', 'Altima'),
+            ('Volkswagen', 'Golf'),
+            ('Chevrolet', 'Silverado'),
+            ('Kia', 'Sportage'),
+            ('Mazda', 'CX-5'),
+            ('Subaru', 'Outback'),
+            ('Volvo', 'XC90')
+
+
+            --inserting data into the cars table
+            insert into cars(mid , cyear)
+            values(100, 1995), 
+            (100, 1997), 
+            (101, 2020), 
+            (102, 1997),
+            (103, 1996),
+            (104, 2021),
+            (105, 2022),
+            (106, 2024),
+            (107, 2019),
+            (108, 2023),
+            (109, 2020),
+            (110, 2018),
+            (111, 2021),
+            (112, 2024),
+            (113, 2023),
+            (114, 2022)
+
+
+
+            --inserting the values into the buyers table
+            insert into buyers(bname ,bcity,age)
+            values('Michael Jordan', 'Panama City', 32),
+            ('Jessica Miller', 'New York', 28),
+            ('Christopher Smith', 'Chicago', 45),
+            ('Jennifer Garcia', 'Los Angeles', 31),
+            ('Matthew Davis', 'St. George', 38),
+            ('Amanda Rodriguez', 'Detroit', 52),
+            ('Joshua Martinez', 'Miami', 24),
+            ('Ashley Hernandez', 'Seattle', 29),
+            ('David Lopez', 'Dallas', 41),
+            ('Sarah Gonzalez', 'Houston', 33),
+            ('James Wilson', 'Atlanta', 50),
+            ('Stephanie Anderson', 'San Diego', 27),
+            ('Robert Taylor', 'Phoenix', 36),
+            ('Nicole Thomas', 'San Francisco', 42),
+            ('Elizabeth Moore', 'Boston', 30);
+
+
+            --inserting data into the salespeople table
+            insert into salespeople(sname ,years_employed)
+            values('Alice Johnson', 5),   
+            ('Bob Roberts', 12),    
+            ('Charlie Davis', 3),   
+            ('Diana Prince', 8),    
+            ('Edward Norton', 15),
+            ('Fiona Gallagher', 2), 
+            ('George Miller', 11),
+            ('Hannah Abbott', 4),   
+            ('Ian Wright', 9),      
+            ('Julia Roberts', 6),   
+            ('Kevin Hart', 1),      
+            ('Laura Palmer', 10),
+            ('Mark Sloan', 7),      
+            ('Nina Williams', 3),   
+            ('Oscar Isaac', 14)
+
+            --inserting data into the transactions table:
+            insert into transactions(bid ,cid,sid, amount ,t_month,t_day,t_year)
+            values(311, 210, 405, 32000.00, 8, 14, 2023),
+            (312, 211, 406, 21000.00, 9, 30, 2023),
+            (313, 212, 407, 19000.00, 10, 11, 2025),
+            (314, 213, 408, 55000.00, 12, 25, 2025),
+            (309, 201, 400, 25000.00, 11, 22, 1997),
+            (310, 204, 400, 12000.00, 12, 05, 1997),
+            (301, 201, 401, 15000.00, 6, 15, 1997),
+            (302, 203, 401, 18000.00, 7, 20, 1997),
+            (300, 200, 400, 9500.00, 5, 12, 1997)
+
+        --checking tables:
+
+            --checking the data from manufacturers table:
+            select * from manufacturers
+
+            --checking the models table 
+            select * from models
+
+            --checking the cars table 
+            select * from cars
+
+            --checking the buyers table 
+            select * from buyers
+
+            --checking the salespeople table 
+            select * from salespeople
+
+            --checking the transactions table 
+            select * from transactions
+
+        --questions:
+
+            --question1:
+                --Print the bname and bcity of all buyers who have purchased a Ford Mustang for an
+                --amount less than $10,000. (Note: Ford is the manufacturer, Mustang is the model.)
+
+                select b.bname ,b.bcity 
+                from buyers b
+                inner join transactions t on b.bid = t.bid --using multiple joins
+                inner join cars c on t.cid =c.cid
+                inner join models mo on c.mid=mo.mid
+                where t.amount<10000
+                and mo.maname='Ford'
+                and mo.model='Mustang'
+
+
+            --question2:
+                --Print the sid of all salespeople who have sold both a Ford and a Toyota in 1997.
+                select distinct t1.sid 
+                from transactions t1
+                join cars c1 on t1.cid = c1.cid
+                join models m1 on c1.mid = m1.mid
+
+                Join transactions t2 ON t1.sid = t2.sid  --using self here
+                join cars c2 ON t2.cid = c2.cid
+                join models m2 ON c2.mid = m2.mid
+                
+                where m1.maname = 'Ford' and t1.t_year = 1997
+                and m2.maname = 'Toyota' and t2.t_year = 1997;
+
+
+            --question3
+                --Print the sid of all salespeople who have sold at least one car of every manufacturer.
+                select t.sid
+                from transactions t
+                join cars c on t.cid =c.cid
+                join models m on c.mid = m.mid
+                group by t.sid
+                having count(distinct m.maname)= (
+                select count(manufacturers.maname) from manufacturers)
+
+
+            --question4
+                --Print the sname(s) of all sales people who did not sell any cars in 1997
+                select sname 
+                from salespeople 
+                where sid not in(
+                select sid  
+                from transactions 
+                where t_year=1997
+                ) 
+
+
+            --question5
+                --Print the sname and total sales amount of the salesperson who had the highest total
+                --sales (in dollars) for 1997.
+
+                select top 1 
+                s.sname, 
+                sum(t.amount) as total_sales_1997
+                from salespeople s
+                inner join transactions t 
+                on s.sid = t.sid
+                where t.t_year = 1997
+                group by s.sname
+                order by total_sales_1997 desc;
+
+
+            --question 6
+                --Print the sname, and average amount per transaction (i.e., average sales amount) for
+                --every salesperson who has been working less than 10 years, and who has sold at least
+                --50 cars. Print the result in descending order of the average sales amount
+
+                select s.sname , avg(t.amount) as average_sales_amount 
+                from transactions t 
+                inner join salespeople s on t.sid=s.sid
+                where s.years_employed<10
+                group by s.sname
+                having count(t.sid)>=50
+                order by average_sales_amount desc
+
+    --Assignment 2:
+
+        --creating db:
+
+            --creating a db:
+            create database company_x
+
+            --use company_x db:
+            use company_x
+
+            --checking db:
+            select db_name()
+
+        --creating tables:
+
+            --creating employee table:
+            --PK:ssn FK:superssn from (Employees) , dno (from department)
+
+                create table employee(
+                    ssn int identity(200,1) primary key,
+                    fname varchar(60) not null,
+                    minit varchar(50) not null,
+                    lname varchar(50) not null,
+                    bdate date not null check(bdate<=getdate()-18),
+                    address varchar(100) not null,
+                    sex varchar(10) not null check(lower(sex) in ('male','female','others')),
+                    salary int not null check(salary>0),
+                    
+                    superssn int ,
+                    dno int not null,
+                )
+
+
+            --creating the departments table:
+            --PK: dnumber FK:mgrssn (from employees)
+
+                create table department(
+                    dnumber int identity(100,1) primary key ,
+                    dname varchar(50) not null unique,
+                    mgrstartdate date, 
+                    mgrssn int 
+                    foreign key (mgrssn) references employee(ssn)
+                )
+
+            --adding constraints to the employee table:
+                alter table employee
+                add constraint fk_dno foreign key (dno) references department(dnumber)
+
+                alter table employee
+                add constraint fk_superssn foreign key(superssn) references employee(ssn)
+
+            --creating the dept_locations table:
+            --PK:dlocation   fk:dnumber
+
+                create table dept_locations(
+                    dlocation varchar(100) primary key,
+                    dnumber int not null
+                    foreign key (dnumber) references department(dnumber)
+                )
+
+
+            --creating a project table
+            --PK: pnumber FK:dnum(from department)
+                create table project(
+                    pnumber int identity(300,1) primary key,
+                    pname varchar(100) not null,
+                    plocation varchar(150) not null,
+
+                    dnum int,
+                    foreign key (dnum) references department(dnumber)
+                )
+
+            --creating the works_on table:
+            --FK: essn(from employees) , pno (from projects)
+                create table works_on(
+                    essn int,
+                    pno int,
+                    hours int  not null check(hours>=0),
+
+                    foreign key (essn) references employee(ssn),
+                    foreign key (pno) references project(pnumber)
+                )
+
+            --creating table dependent:
+            --PK:dependent_name  FK:essn (from employee)
+
+                create table dependent(
+                    dependent_name varchar(100) primary key ,
+                    sex varchar(10) not null,
+                    bdate date not null check(year(bdate)>= year(getdate())-18),
+                    relationship varchar(20) ,
+                    essn int
+
+                    foreign key (essn) references employee(ssn)
+                )
+
+        --altering constraints:    
+            --altering dept_location primary key since we cant have 2 departments at same location with our current approach 
+
+                EXEC sp_help 'dept_locations'
+
+                alter table dept_locations
+                drop constraint PK__dept_loc__DC82FA64F37F9D6C
+
+                alter table dept_locations 
+                add constraint PK_dept_locations primary key (dnumber, dlocation);
+
+            --altering table works_on to create a primary key
+
+                alter table works_on 
+                alter column essn int not null;
+
+                alter table works_on 
+                alter column pno int not null;
+
+                alter table works_on 
+                add constraint PK_works_on primary key (essn, pno);
+
+            --altering dependent table primary key
+                exec sp_help 'dependent'
+
+
+                alter table dependent 
+                drop constraint PK__dependen__49A6A80E36FC926B
+
+
+                alter table dependent 
+                alter column essn int NOT NULL;
+
+
+                alter table dependent 
+                add constraint PK_dependent primary key (essn, dependent_name);
+
+        --inserting data into the tables:
+
+            -- 1. Insert Departments (Dnumbers will be 100, 101, 102, 103)
+                insert into department (dname, mgrstartdate, mgrssn) values 
+                ('Research', '2025-05-22', NULL),      -- ID: 100
+                ('Administration', '2025-01-01', NULL),-- ID: 101
+                ('Headquarters', '2025-06-19', NULL),  -- ID: 102
+                ('Production', '2025-05-05', NULL);    -- ID: 103
+
+            -- 2. Insert Employees (SSNs will be 200 to 205)
+                insert into employee (fname, minit, lname, bdate, address, sex, salary, superssn, dno) values 
+                ('John', 'B', 'Smith', '1965-01-09', '731 Fondren, Houston, TX', 'Male', 30000, NULL, 100), -- 200
+                ('Franklin', 'T', 'Wong', '1955-12-08', '638 Voss, Houston, TX', 'Male', 40000, 200, 100),   -- 201
+                ('Alicia', 'J', 'Zelaya', '1968-07-19', '3321 Castle, Spring, TX', 'Female', 25000, 201, 101),-- 202
+                ('Jennifer', 'S', 'Wallace', '1941-06-20', '291 Berry, Bellaire, TX', 'Female', 43000, 200, 101),-- 203
+                ('Ramesh', 'K', 'Narayan', '1962-09-15', '975 Fire Oak, Humble, TX', 'Male', 38000, 201, 100), -- 204
+                ('James', 'E', 'Borg', '1937-11-10', '450 Stone, Houston, TX', 'Male', 55000, NULL, 102);    -- 205
+
+            -- 3. Set Managers
+                UPDATE department SET mgrssn = 201 WHERE dnumber = 100;
+                UPDATE department SET mgrssn = 203 WHERE dnumber = 101;
+                UPDATE department SET mgrssn = 205 WHERE dnumber = 102;
+                UPDATE department SET mgrssn = 204 WHERE dnumber = 103;
+
+            -- 4. Projects (6 entries, IDs 300+)
+                insert into project (pname, plocation, dnum) values 
+                ('ProductX', 'Bellaire', 100),    -- 300
+                ('ProductY', 'Sugarland', 100),   -- 301
+                ('ProductZ', 'Houston', 100),     -- 302
+                ('Automation', 'Stafford', 101),  -- 303
+                ('Reorganization', 'Houston', 102),-- 304
+                ('NewBenefits', 'Stafford', 101); -- 305
+
+            -- 5. Works_On
+                insert into works_on (essn, pno, hours) values
+                (201, 300, 10), (201, 301, 10), (201, 302, 10),
+                (200, 300, 32), (200, 303, 8), (202, 303, 40), 
+                (203, 303, 10), (204, 300, 20), (205, 304, 5);
+
+                INSERT INTO dept_locations (dnumber, dlocation) VALUES 
+                (100, 'Houston'), 
+                (100, 'Bellaire'), 
+                (101, 'Stafford'),
+                (101, 'Houston'),  
+                (102, 'Stafford'), 
+                (103, 'Sugarland')
+
+            -- 6. Dependents
+                insert into dependent (essn, dependent_name, sex, bdate, relationship) values 
+                (201, 'Alice', 'Female', '2005-04-05', 'Daughter'),
+                (201, 'Theodore', 'Male', '2003-10-25', 'Son'),    
+                (203, 'Abner', 'Male', '1970-02-28', 'Son'),
+                (203, 'Alice', 'Female', '1972-03-30', 'Daughter'),
+                (200, 'Michael', 'Male', '1988-01-04', 'Son')    
+
+        --questions:
+
+            --question 1
+                --1.Retrieve the name and address of all employees who work for the 'Research' department
+                select CONCAT_WS(' ',e.fname,e.lname) as name ,e.address
+                from employee e 
+                inner join department dp on e.dno =dp.dnumber
+                where dp.dname='Research'
+
+            --question 2
+                --2.For every project located in 'Stafford', list the project number, the
+                --a. controlling department number, and the department manager's last name,
+                --b. address, and birthdate
+
+                    select p.pnumber as project_number,
+                    dp.dnumber as department_number,
+                    e.lname as Department_manager_last_name,
+                    e.address as employee_address,
+                    e.bdate as birthdate
+                    from project p 
+                    inner join department dp on p.dnum= dp.dnumber
+                    inner join employee e on e.ssn =dp.mgrssn
+                    where p.plocation='Stafford'
+
+            --question 3
+                --Find the names of employees who work on all the projects controlled
+                --a. by department number 100
+
+                    select e.fname, e.lname
+                    from employee e
+                    inner join works_on w on e.ssn = w.essn
+                    inner join project p on w.pno = p.pnumber
+                    where p.dnum = 100 
+                    group by e.ssn, e.fname, e.lname
+                    having count(distinct w.pno) = (
+                        select count(pnumber) 
+                        from project 
+                        where dnum = 100
+                    )
+
+            --question4:
+                --Make a list of project numbers for projects that involve an employee
+                --a. whose last name is 'Smith', either as a worker or as a manager of the
+                --b. department that controls the project
+
+                select distinct pnumber
+                from project
+                where pnumber in (
+                    select pno 
+                    from works_on w
+                    inner join employee e on w.essn = e.ssn
+                    where e.lname = 'Smith'
+                ) or dnum in (
+                    select dnumber
+                    from department d
+                    inner join employee e on d.mgrssn = e.ssn
+                    where e.lname = 'Smith'
+                )
+
+            --question 5
+                --List the names of all employees with two or more dependents.
+                select distinct e.fname , e.lname 
+                from employee e
+                left join dependent dt on e.ssn =dt.essn
+                where e.ssn in (
+                    select  d.essn from dependent d
+                    group by d.essn
+                    having count(d.essn)>=2
+                ) 
+
+            --question 6
+                --Retrieve the names of employees who have no dependents
+
+                select e.fname, e.lname 
+                from employee e
+                where e.ssn not in(
+                    select d.essn from dependent d
+                    group by d.essn
+                )
+
+            --question 7
+                -- List the names of managers who have at least one dependent.
+                select  e.fname , e.lname  
+                from employee e
+                inner join department dp on e.ssn = dp.mgrssn
+                where dp.mgrssn in (
+                    select d.essn from dependent d
+                    group by d.essn
+                    having count(d.essn)>=1
+                )
+
+        --checking queries
+            select * from dept_locations
+
+            select * from employee
+
+            select * from department
+
+            select * from project
+
+            select * from works_on
+
+    --Assignment 3:
+
+        --creating db:
+            create database musix_db
+
+            use musix_db
+
+            select db_name()
+
+        --creating tables:
+
+            --Artists (artistID: int, name: varchar(255))
+                create table artists (
+                    artistid int identity(100,1) primary key,
+                    name varchar(255)
+                )
+
+            --SimilarArtists (artistID: int, simArtistID: int, weight: int)
+                create table similarartists (
+                    simartistid int identity(200,1) primary key,
+                    artistid int,
+                    weight int,
+                    foreign key (artistid) references artists(artistid),
+                )
+
+            --Albums (albumID: int, artistID: int, name: varchar(255))
+                create table albums (
+                    albumid int  identity(300,1) primary key,
+                    artistid int,
+                    name varchar(255),
+                    foreign key (artistid) references artists(artistid)
+                )
+
+            --Tracks (trackID: int, artistID: int, name: varchar(255), length: int)
+                create table tracks (
+                    trackid int identity(400,1) primary key,
+                    artistid int,
+                    name varchar(255),
+                    length int,
+                    foreign key (artistid) references artists(artistid)
+                )
+
+            --TrackLists (albumID: int, trackID: int, trackNum: int)
+                create table tracklists (
+                    albumid int,
+                    trackid int,
+                    tracknum int,
+                    primary key (albumid, trackid),
+                    foreign key (albumid) references albums(albumid),
+                    foreign key (trackid) references tracks(trackid)
+                )
+
+        --inserting data
+            --inserting to artists
+                insert into artists (name) values 
+                ('nirvana'), ('mogwai'), ('hot water music'), ('radiohead'), ('the beatles'), 
+                ('intro artist'), ('long track band'), ('why artist'), ('metallica'), ('daft punk');
+
+            --inserting to similarartissts table
+                insert into similarartists (artistid, weight) values 
+                (100, 8), (101, 12), (102, 15), (103, 4), (104, 2), 
+                (105, 9), (106, 6), (107, 20), (108, 3), (109, 7);
+
+                insert into similarartists (artistid, weight) values (103, 20);
+                insert into similarartists (artistid, weight) values (103, 10);
+
+            --inserting values to albums:
+                insert into albums (artistid, name) values 
+                (100, 'nevermind'), (103, 'radiohead'), (105, 'intro album'), (106, 'epic collection'), (107, 'why album'), 
+                (102, 'caution'), (101, 'young team'), (104, 'abbey road'), (108, 'metallica'), (109, 'discovery');
+
+            --insert values to tracks:
+                insert into tracks (artistid, name, length) values 
+                (106, 'very long song', 650000), (105, 'intro', 120000), (104, 'the end', 180000), (107, 'why not', 200000), (100, 'smells like teen spirit', 301000), 
+                (101, 'yes! i am a long way from home', 357000), (102, 'trusty chords', 210000), (103, 'creep', 238000), (108, 'enter sandman', 331000), (109, 'one more time', 320000);
+
+            --insert values into tracklists
+                insert into tracklists (albumid, trackid, tracknum) values 
+                (300, 404, 1), 
+                (301, 407, 1), 
+                (302, 401, 1), 
+                (303, 400, 1), 
+                (303, 401, 15), 
+                (304, 403, 1), 
+                (305, 406, 1), 
+                (306, 405, 1), 
+                (307, 402, 1), 
+                (308, 408, 1)
+
+        --questions:
+
+            --question 1:
+                -- Find the names of all Tracks that are more than 10 minutes (600,000 ms) long
+                    select * 
+                    from tracks t
+                    where t.length>600000
+
+            --question 2:
+                --Find the names of all Artists who have recorded a self-titled Album (the name of the
+                --Album is the same as the name of the Artist)
+                select name 
+                from artists
+                where name in(
+                    select name 
+                    from albums 
+                )
+
+                --or
+                select ar.name 
+                from artists ar
+                inner join albums al on al.artistid=ar.artistid
+                where ar.name=al.name
+
+            --question 3:
+                --Find the names of all Artists who have recorded an Album on which the first track is
+                --named “Intro”
+                select distinct ar.name
+                from artists ar
+                inner join albums al on ar.artistid = al.artistid
+                inner join tracklists tl on al.albumid = tl.albumid
+                inner join tracks tr on tl.trackid = tr.trackid
+                where tr.name = 'Intro' and tl.tracknum = 1;
+
+            --question 4:
+                --Find the names of all Artists who are more similar to Mogwai than to Nirvana (meaning
+                --the weight of their similarity to Mogwai is greater).
+
+                select name
+                from artists a
+                where (
+                    select isnull(max(weight), 0) 
+                    from similarartists s 
+                    inner join artists ar on s.simartistid = ar.artistid 
+                    where s.artistid = a.artistid and ar.name = 'mogwai'
+                ) > (
+                    select isnull(max(weight), 0) 
+                    from similarartists s 
+                    inner join artists ar on s.simartistid = ar.artistid 
+                    where s.artistid = a.artistid and ar.name = 'nirvana'
+                )
+
+            --question-5
+                --Find the names of all Albums that have more than 30 tracks.
+                select al.name
+                from albums al
+                join tracklists tl on al.albumid = tl.albumid
+                group by al.albumid, al.name
+                having count(tl.trackid) > 30;
+
+            --question-6    
+                --Find the names of all Artists who do not have a similarity rating greater than 5 to any
+                --other Artist
+                select name
+                from artists a
+                where(
+                    select isnull(max(weight), 0) 
+                    from similarartists s 
+                    inner join artists ar on s.simartistid = ar.artistid 
+                    where s.artistid = a.artistid
+                )<=5
+
+            --question 7
+                --For all Albums, list the Album’s name and the name of its 15th Track. If the Album does
+                --not have a 15th Track, list the Track name as null.
+                select al.name as Album_name ,t.name as Track_name
+                from albums al 
+                left join tracklists tl on tl.albumid=al.albumid and tl.tracknum=15
+                left join tracks t on tl.trackid=t.trackid
+
+            --question-8
+                --List the name of each Artist, along with the name and average Track length of their
+                --Album that has the highest average Track length
+
+                select 
+                    ar.name as artist_name, 
+                    al.name as album_name, 
+                    avg(t.length) as avg_track_length
+                from artists ar
+                join albums al on ar.artistid = al.artistid
+                join tracklists tl on al.albumid = tl.albumid
+                join tracks t on tl.trackid = t.trackid
+                group by ar.name, al.name, ar.artistid
+                having avg(t.length) = (
+                    select max(album_avg)
+                    from (
+                        select avg(t2.length) as album_avg
+                        from albums al2
+                        join tracklists tl2 on al2.albumid = tl2.albumid
+                        join tracks t2 on tl2.trackid = t2.trackid
+                        where al2.artistid = ar.artistid
+                        group by al2.albumid
+                    ) as individual_avg
+                );
+                
+            --question 9
+                --For all Artists that have released a Track with a name beginning with “The”, give their
+                --name and the name of the Artist who is most similar to them that has released a Track with
+                --a name beginning with “Why”. If there is a tie, choose the Artist with the lowest artistID.
+                --If there are no qualifying Artists, list the Artist name as null
+
+                select 
+                    a1.name as artist_name, 
+                    a2.name as similar_why_artist
+                from artists a1
+                join tracks t1 on a1.artistid = t1.artistid
+                outer apply (
+                    select top 1 sim_a.name
+                    from similarartists s
+                    join artists sim_a on s.simartistid = sim_a.artistid
+                    join tracks t2 on sim_a.artistid = t2.artistid
+                    where s.artistid = a1.artistid 
+                    and t1.name like 'the%' 
+                    and t2.name like 'why%'
+                    order by s.weight desc, sim_a.artistid asc
+                ) a2
+                where t1.name like 'the%';
+
+            --question 10
+                -- If an Artist is within one degree of Hot Water Music, that means that their similarity to
+                --Hot Water Music is at least 5. If an Artist is within N degrees of Hot Water Music, then they
+                --have a similarity of at least 5 to an Artist that is within N-1 degrees of Hot Water Music.
+                --Find the percent of all Artists that are within 6 (or fewer) degrees of Hot Water Music.
+                --(Your answer should also include Hot Water Music themselves! Also, note that the
+                --percentage should be an integer between 0 and 100, inclusive.)
+
+        --checking the tables
+            select * from similarartists
+            select * from tracks
+            select * from artists
+            select * from tracklists
+            select * from albums    
+

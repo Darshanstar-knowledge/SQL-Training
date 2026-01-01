@@ -1,0 +1,325 @@
+--sql assignment 4 28
+    --creating db:
+        create database vendor_db
+
+        use vendor_db
+
+    --creating schema
+		--a. Creating a Vendor Table
+		--credit rating: 1=Superior, 2=Excellent, 3=Above average, 4=Average, 5=Below average
+		--activeflag: -- 0=Inactive, 1=Active
+
+			create table Vendor (
+				VendorID int identity(1,1) not null primary key,
+				AccountNumber varchar(15),
+				CompanyName varchar(50) not null,
+				Location varchar(50) not null, 
+				CreditRating tinyint not null, 
+				ActiveFlag bit not null,        
+				PurchasingWebServiceURL varchar(255)
+			);
+
+		--b.Create ProductInventory Table
+
+			create table ProductInventory (
+				ProductInventoryID int identity(1,1) not null primary key,
+				ProductID varchar(15), 
+				ProductName varchar(50) not null,
+				Location varchar(50) not null,
+				Quantity int,
+				UnitPrice decimal(9,2)
+			);
+
+		--c. Create Sales Table
+			create table Sales (
+				SalesID int identity(1,1) not null primary key,
+				ProductID int,
+				VendorID int,
+				SalesDate datetime,
+				Quantity int,
+				
+				foreign key (ProductID) references ProductInventory(ProductInventoryID),
+				foreign key (VendorID) references Vendor(VendorID)
+			);
+
+    --inserting data into tables:
+        
+        -- 1. Insert data into Vendor
+            insert into vendor (accountnumber, companyname, location, creditrating, activeflag, purchasingwebserviceurl)
+            values 
+            ('V101', 'National Sales Corp', 'Mumbai', 1, 1, 'http://nsc.com'),
+            ('V102', 'International Merchandise', 'Delhi', 2, 1, 'http://intermerch.com'),
+            ('V103', 'Local Traders', 'Mysore', 3, 1, 'http://local.com'),
+            ('V104', 'Global Supplies', 'Bangalore', 4, 1, 'http://global.com'),
+            ('V105', 'Mysore Tech Solutions', 'Mysore', 2, 1, 'http://mysoretech.com'),
+            ('V106', 'Delhi Wholesalers', 'Delhi', 5, 0, 'http://delhiw.com'),
+            ('V107', 'Coastal Goods', 'Chennai', 3, 1, 'http://coastal.com'),
+            ('V108', 'Northern Exports', 'Chandigarh', 1, 1, 'http://north.com'),
+            ('V109', 'South Star Inc', 'Hyderabad', 2, 0, 'http://southstar.com'),
+            ('V110', 'Elite Partners', 'Pune', 4, 1, 'http://elite.com');
+
+        -- 2. Insert data into ProductInventory
+                insert into productinventory (productid, productname, location, quantity, unitprice)
+                values 
+                ('P001', 'Laptop', 'Mumbai', 50, 45000.00),
+                ('P002', 'Monitor', 'Mysore', 100, 8500.00),
+                ('P003', 'Keyboard', 'Mysore', 200, 1200.00),
+                ('P004', 'Mouse', 'Delhi', 500, 500.00),
+                ('P005', 'Hard Drive', 'Bangalore', 150, 5500.00),
+                ('P006', 'Printer', 'Chennai', 30, 12000.00),
+                ('P007', 'USB Cable', 'Mysore', 1000, 250.00),
+                ('P008', 'Graphic Card', 'Pune', 25, 35000.00),
+                ('P009', 'RAM 8GB', 'Hyderabad', 80, 3200.00),
+                ('P010', 'Webcam', 'Mumbai', 40, 2500.00);
+
+        -- 3. Insert 10 records into Sales
+                insert into sales (productid, vendorid, salesdate, quantity)
+                values 
+                (1, 1, '2011-09-01', 5),  
+                (2, 2, '2011-08-15', 10), 
+                (3, 2, '2011-08-20', 15), 
+                (4, 3, '2011-12-01', 50),
+                (5, 4, '2024-01-10', 2),
+                (7, 5, '2011-09-01', 100), 
+                (8, 10, '2023-05-20', 1),
+                (2, 1, '2011-09-01', 20), 
+                (10, 2, '2011-08-05', 5), 
+                (1, 6, '2010-01-01', 10);
+
+    --checking tables
+		select * from vendor
+		select * from ProductInventory
+		select * from Sales 
+
+    --questions
+        --a. Select all vendor details . 
+            select * from Vendor
+
+        --b. Select all Products from Inventory sold on 1-Sep-2011 by vendor ‘National Sales Corp’ 
+            
+            select p.* from  ProductInventory p
+            left join sales s on p.ProductInventoryID =s.ProductID
+            join vendor v on v.VendorID=s.VendorID
+            where v.CompanyName='National Sales Corp'
+            and s.SalesDate ='2011-09-01'
+
+        --c. To get the count of products sold by vendor ‘International Merchandise’ in the month of 
+        --Aug 2011. 
+            
+            select v.CompanyName, count(ProductID)
+            from Sales s 
+            inner join Vendor v on s.VendorID=v.VendorID
+            where v.CompanyName='International Merchandise'
+            and s.SalesDate between '2011-08-01'and '2011-08-31'
+            group by v.CompanyName
+            
+        --d. Select all vendor who have sold for more than the average sales quatity 
+        
+            select v.CompanyName 
+            from Sales s 
+            inner join Vendor v on s.VendorID=v.VendorID
+            where s.Quantity>
+            (select avg(Quantity) 
+            from Sales)
+            group by v.CompanyName
+
+        --e. Insert ProductName, CompanyName, SalesDate  into another table 
+            select 
+                p.ProductName ,
+                v.CompanyName ,
+                s.SalesDate
+            into abstract_inventory
+            from ProductInventory p
+            inner join Sales s on s.ProductID =p.ProductInventoryID
+            inner join Vendor v on v.VendorID =s.VendorID
+
+            select * from abstract_inventory
+
+        --f. Find average UnitPrice for products manufactured in ‘Mysore’(Location)
+        
+            select * from ProductInventory
+
+            select location , avg(UnitPrice) 
+            from ProductInventory
+            group by Location
+            having Location ='Mysore'
+
+        --g. Find the maximum and minimum products manufactured in ‘Mysore’(Location )
+        
+            select location , max(Quantity) as maximum ,min(Quantity) as minimum
+            from ProductInventory
+            group by Location
+            having Location ='Mysore'
+
+        --h. Alter Table to add column Shipped (bit)to Sales table 
+            
+            alter table sales
+            add shipped bit
+
+        --i. Update Sales table to set Shipped to true if sales date is lesser than today.
+            
+            update Sales
+            set shipped = 1
+            where SalesDate< getdate()
+            
+            select * from Sales
+
+        --j. Delete records from Vendor where Vendor is no longer used.  
+            
+            delete from Vendor
+            where ActiveFlag=0
+
+        --k. Alter Table to drop column PurchasingWebServiceURL from Vendors  table 
+
+            alter table vendor
+            drop column PurchasingWebServiceURL
+
+        --l. Alter table to change  Location from varchar(50) to varchar(255) 
+            alter table productInventory
+            alter column location varchar(255)
+
+        --m.  Select all products whose vendor location is same as product manufacture location 
+            
+            select p.* 
+            from ProductInventory p
+            inner join sales s on s.ProductID = p.ProductInventoryID
+            inner join Vendor v on v.VendorID =s.VendorID
+            where p.Location=v.Location
+
+    --Stored procedures 
+        --a. Select all ProductName, CompanyName, SalesDate and order by SalesDate  to display more 
+        --recent sales on top. 
+            create procedure sp_get_abstract_sales_data
+            as
+            begin
+                select 
+                p.ProductName ,
+                v.CompanyName ,
+                s.SalesDate
+                from ProductInventory p
+                inner join Sales s on s.ProductID =p.ProductInventoryID
+                inner join Vendor v on v.VendorID =s.VendorID
+                order by s.SalesDate desc
+            end
+
+            exec sp_get_abstract_sales_data
+
+        --b. Insert data to Sales table. SP should except params @vendorid, @productid, @quantity, 
+        --@saledate 
+            create procedure sp_add_new_sale
+                @vendorid int, 
+                @productid int, 
+                @quantity int, 
+                @saledate datetime
+            as
+            begin
+                insert into Sales(
+                ProductID,
+                VendorID,
+                SalesDate,
+                Quantity
+                )
+                values(
+                @productid,
+                @vendorid,
+                @saledate,
+                @quantity
+                )
+            end
+
+            exec sp_add_new_sale 1, 2, 50, '2025-12-24';
+
+            select* from Sales
+
+        --c. Update data in ProductInventory. SP should except params @ ProductInventoryID, 
+        --@productid , @Quantity, @UnitPrice 
+            
+            create procedure sp_update_product_by_id 
+                @ProductInventoryID int, 
+                @productid varchar (15), 
+                @Quantity int, 
+                @UnitPrice decimal(9,2)
+            as
+            begin
+                update ProductInventory
+                set ProductID =@productid ,
+                    Quantity =@Quantity,
+                    UnitPrice=@UnitPrice
+                where ProductInventoryID =@ProductInventoryID
+            end
+
+
+            exec sp_update_product_by_id 
+                @ProductInventoryID = 1, 
+                @productid = 'P0999', 
+                @Quantity = 75, 
+                @UnitPrice = 499.99;
+
+                select * from ProductInventory
+
+        --d. To update the CreditRating of the Vendor who has max sales record for the month of Aug 
+        --2011. Use If else state to update record as follow 
+            --1 if sales Quatity is greater than 10000 
+            --2 if sales Quatity is greater than 5000 
+            --3 if sales Quatity is greater than 1000 
+            --4 if sales Quatity is greater than 500 
+            --5 if sales Quatity is less than 500 
+            
+            create procedure sp_update_top_vendor_credit_rating
+            as
+            begin
+                declare @topvendorid int;
+                declare @totalsalesqty int;
+
+                
+                select top 1 
+                    @topvendorid = vendorid, 
+                    @totalsalesqty = sum(quantity)
+                from sales
+                where salesdate between '2011-08-01' and '2011-08-31'
+                group by vendorid
+                order by sum(quantity) desc;
+
+                
+                if @topvendorid is not null
+                begin
+                    if (@totalsalesqty > 10000)
+                        begin
+                            update vendor 
+                            set creditrating = 1 
+                            where vendorid = @topvendorid;
+                        end
+                        
+                    else if (@totalsalesqty > 5000)
+                            begin
+                                update vendor 
+                                set creditrating = 2 
+                                where vendorid = @topvendorid;
+                            end
+                        
+                    else if (@totalsalesqty > 1000)
+                            begin
+                                update vendor 
+                                set creditrating = 3 
+                                where vendorid = @topvendorid;
+                            end
+                        
+                    else if (@totalsalesqty > 500)
+                            begin
+                                update vendor 
+                                set creditrating = 4 
+                                where vendorid = @topvendorid;
+                            end
+                    else
+                        begin
+                            update vendor 
+                            set creditrating = 5 
+                            where vendorid = @topvendorid;
+                        end
+                end
+            end
+
+
+            exec sp_update_top_vendor_credit_rating
+
+            select * from Vendor

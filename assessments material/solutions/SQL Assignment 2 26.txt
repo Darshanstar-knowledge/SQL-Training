@@ -1,0 +1,311 @@
+--sql assignment 2 26
+
+    --creating a db
+        create database user_db
+
+        use user_db
+
+    -- a. create table userdetails
+        -- user_type :1 for admin, 2 for normal user
+        --PK:userid
+            create table userdetails (
+            userid int primary key identity(1,1),
+            username varchar(255),
+            user_type int 
+            );
+
+    -- b. populate userdetails
+            insert into userdetails (username, user_type) values 
+            ('sam', 1),
+            ('mac', 2),
+            ('david', 2),
+            ('john', 1);
+
+    -- c. create table userpersonalinfo
+        -- PK:userpersonalinfoid   FK:userid(from userdetails)
+            create table userpersonalinfo (
+            userpersonalinfoid int primary key identity(1,1),
+            userid int foreign key references userdetails(userid),
+            first_name varchar(255),
+            last_name varchar(255),
+            email_id varchar(255),
+            dob datetime,
+            address varchar(max),
+            city varchar(max),
+            state varchar(max),
+            country varchar(max),
+            salary decimal(18,2),
+            doj varchar(max) 
+
+    -- d. populate userpersonalinfo with appropriate details
+        insert into userpersonalinfo (userid, first_name, last_name, email_id, dob, address, city, state, country, salary, doj) values 
+        (1, 'sam', 'samuel', 'sam@example.com', '1990-05-15', '123 maple st', 'new york', 'ny', 'usa', 75000.00, '2023-01-10'),
+        (2, 'mac', 'jason', 'mac@example.com', '1988-11-20', '456 oak ave', 'london', 'england', 'uk', 55000.00, '2023-03-22'),
+        (3, 'david', 'johnson', 'david@example.com', '1995-02-10', '789 pine rd', 'toronto', 'ontario', 'canada', 52000.00, '2024-06-15'),
+        (4, 'john', 'matthew', 'john@example.com', '1985-08-30', '101 birch blvd', 'sydney', 'nsw', 'australia', 82000.00, '2022-11-05')
+
+        insert into userpersonalinfo (userid, first_name, last_name, email_id, dob, address, city, state, country, salary, doj) 
+        values 
+        (2, 'mac', 'jason', 'mac@example.com', '1988-11-20', '456 oak ave', 'london', 'england', 'uk', 55000.00, '2023-03-22'),
+        (3, 'david', 'johnson', 'david@example.com', '1995-02-10', '789 pine rd', 'toronto', 'ontario', 'canada', 52000.00, '2024-06-15')
+
+    --checking tables
+        select * from userpersonalinfo
+        seletct * from userdetails
+
+    --Questions
+        --1.Select all admin users(i.e Select all user details whose User_type =1)
+            select * from userdetails where user_type=1
+
+        --2. Update salary of users whose dateofjoining is greater than 1/1/2008 
+            update userpersonalinfo
+            set salary=salary*1.10
+            where doj>'2008-01-01'
+
+        --3.  Insert UserPersonalInfo to another table. 
+            select * 
+            into user_backup
+            from userpersonalinfo
+
+        --4.  Select all the users where salary is greater than the maximum salary of user_type admn 
+            select u.username, p.salary 
+            from userdetails u 
+            join userpersonalinfo p on u.userid = p.userid 
+            where p.salary > (
+                select max(salary) 
+                from userpersonalinfo p2 
+                join userdetails u2 on p2.userid = u2.userid 
+                where u2.user_type = 1
+            );
+
+        --5. find average salary of each user type and display records in the format User Type,  Average Salary 
+            select ud.user_type , avg(up.salary) as avg_salary
+            from userdetails ud
+            inner join userpersonalinfo up on ud.userid=up.userid
+            group by ud.user_type
+
+        --6. Find the Max, min salary and display records in the format  
+        --UserPersonalInfoId, firstname, lastname, salary 
+            select userpersonalinfoid ,first_name ,last_name ,salary
+            from userpersonalinfo 
+            where salary = (select max(salary) from userpersonalinfo) 
+            or salary =(select min(salary) from userpersonalinfo)
+
+        --7. Calculate DA (50% of salary), Professtional tax(5% of salary), Net Salary(salary + DA - Professtional tax)  
+            select 
+                userpersonalinfoid ,
+                salary*0.5 as DA ,
+                salary*0.05 as Professional_tax,
+                salary+(salary*0.5)-(salary*0.05)  as Net_salary
+            from userpersonalinfo
+
+        --8. Alter table " UserDetails" to change the " username" from varchar(255) to varchar(50) 
+            alter table userdetails
+            alter column username varchar(50);
+
+        --9. Alter table to add a column "Age" to the " UserPersonalInfo" table 
+            alter table userpersonalinfo
+            add  Age int
+
+        --10. Alter table to add column user_status, Alter table to drop the column " user_status " to the " UserPersonalInfo" table 
+            alter table userpersonalinfo
+            add  user_status int
+
+            
+            alter table userpersonalinfo
+            drop column user_status 
+
+        --11. update UserPersonalInfo to calculate Age 
+            
+            update userpersonalinfo
+            set Age = year(getdate())-year(dob)
+
+        --12. Delete records from " UserPersonalInfo " where user_status = 2 
+            delete from userpersonalinfo
+            where userid in (
+            select userid 
+            from userdetails
+            where user_type=2)
+
+    --Stored Procedures 
+
+        --a. To get the details of the all the users 
+            create procedure sp_get_all_users_in_db
+            as
+            begin
+                select * from userdetails
+            end
+
+            exec sp_get_all_users_in_db
+
+        --b. To get all the details of a userpersonal info 
+
+            create procedure sp_get_all_userpersonalinfo
+            as
+            begin
+                select * from userpersonalinfo
+            end
+
+            exec sp_get_all_userpersonalinfo
+
+        --c. Adding a new user  to the UserDetails table. The SP should accept parameters @UserName, @UserType 
+            create procedure sp_add_new_userdetail
+            @UserName varchar(50), 
+            @UserType int
+            as
+            begin
+                insert into userdetails(
+                username, 
+                user_type
+                ) values(
+                    @UserName,
+                    @UserType
+                )
+            end
+
+            exec sp_add_new_userdetail 'Sonu',1
+            exec sp_get_all_users_in_db
+
+        --d. Adding a new User Personnal Info. The SP should accept parameters relevant parameter and should return the id 
+            create procedure sp_add_user_personal_info
+            @userid int,
+            @first_name varchar(255),
+            @last_name varchar(255),
+            @email_id varchar(255),
+            @dob datetime,
+            @address varchar(max),
+            @city varchar(max),
+            @state varchar(max),
+            @country varchar(max),
+            @salary decimal(18,2),
+            @doj varchar(max),
+            
+            @personalId int output
+            as
+            begin
+                insert into userpersonalinfo (
+                    userid, first_name, last_name, email_id, 
+                    dob, address, city, state, country, salary, doj
+                ) 
+                values (
+                    @userid, @first_name, @last_name, @email_id, 
+                    @dob, @address, @city, @state, @country, @salary, @doj
+                );
+
+                set @personalId=SCOPE_IDENTITY()
+            end;
+
+
+
+            declare @returned_id int;
+            exec sp_add_user_personal_info 
+                @userid = 1, 
+                @first_name = 'sonu', 
+                @last_name = 'patan', 
+                @email_id = 'somu@example.com', 
+                @dob = '2002-01-01', 
+                @address = '123 street', 
+                @city = 'mysuru', 
+                @state = 'karnataka', 
+                @country = 'india', 
+                @salary = 72000.00, 
+                @doj = '2025-12-24', 
+                @personalid = @returned_id output;
+
+            select @returned_id as 'new_id';
+
+            exec sp_get_all_userpersonalinfo
+
+        --e. Updating the User Personnal Info. The SP should accept parameters relevant parameter  
+                create procedure sp_update_userpersonalinfo_by_id
+                @personal_id int ,
+
+                @userid int,
+                @first_name varchar(255),
+                @last_name varchar(255),
+                @email_id varchar(255),
+                @dob datetime,
+                @address varchar(max),
+                @city varchar(max),
+                @state varchar(max),
+                @country varchar(max),
+                @salary decimal(18,2),
+                @doj varchar(max)
+                as
+                begin
+                    update userpersonalinfo
+                    set 
+                        userid = @userid,
+                        first_name = @first_name,
+                        last_name = @last_name,
+                        email_id = @email_id,
+                        dob = @dob,
+                        address = @address,
+                        city = @city,
+                        state = @state,
+                        country = @country,
+                        salary = @salary,
+                        doj = @doj
+                    where userpersonalinfoid =@personal_id
+                end
+
+            exec sp_update_userpersonalinfo_by_id
+                @personal_id = 1,
+                @userid = 1,
+                @first_name = 'sam',
+                @last_name = 'samuel',
+                @email_id = 'sam.updated@example.com',
+                @dob = '1990-05-15',
+                @address = '789 updated street',
+                @city = 'mysuru',
+                @state = 'karnataka',
+                @country = 'india',
+                @salary = 95000.00,
+                @doj = '2025-12-24';
+
+                exec sp_get_all_userpersonalinfo
+
+
+        --f. To update the salary of User Personnal Info  with UserPersonalInfoId is 1.condition for updating is  
+        --  -  If work experience is greater than 3 year, then give a hike of 20% 
+        --  - Else  if less than 3 years, then give a hike of 10% 
+        --  (Use if – else statement) 
+
+            create procedure sp_update_salary_by_id
+            @Personal_id int
+            as
+            begin
+                declare @experience int
+
+                select @experience = (year(getdate())-year(doj)) 
+                from userpersonalinfo
+                where userpersonalinfoid= @Personal_id
+                
+                if(@experience>3)
+                begin 
+                    update userpersonalinfo
+                    set salary=salary*1.2
+                    where userpersonalinfoid =@Personal_id
+                end
+
+                else
+                begin
+                    update userpersonalinfo
+                    set salary=salary*1.1
+                    where userpersonalinfoid =@Personal_id
+                end
+            end
+
+            exec sp_update_salary_by_id 5
+            exec sp_get_all_userpersonalinfo
+
+        --g. To display User Name , years of experience   
+            create procedure sp_get_userName_experience
+            as
+            begin
+                select CONCAT_WS(' ',first_name,last_name) as 'User Name',
+                (year(getdate())-year(doj)) as 'years of experience'
+                from userpersonalinfo
+            end
+
+            exec sp_get_userName_experience

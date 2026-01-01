@@ -1,0 +1,1313 @@
+SQL Server Trainig:
+
+    Database:
+      - A structured collection of data stored in a computer system 
+        that can be easily accessed and managed
+      - collection of structured data can be called as Database
+
+    DBMS:
+        1.DBMS- Data Base Management System
+        2.It is software that is used to store , manage 
+         and retrieve data efficiently and securely in a structured way
+        3.There is difference b/w db and dbms 
+            1. It is just a software that interacts with db 
+            2. dbms manages the inflow and outflow of data but doesnt stores , but a db does
+
+        4. Examples of DBMS are MySQL , PostgresSQL ,MS SQL Server etc.
+
+    for now we will use MS SQL Server;
+      MS SQL is a DBMS actually RDBMS
+
+    RDBMS: 
+      1.RDBMS - Relational Data Base Management System
+      2.RDBMS are DBMS that only have tables as relations
+      3.so only tabular data is managed by the RDBMSs
+      4.A type of database system that stores data in structured tables using rows and columns and uses SQL for managing and querying data.
+      5.we can divide the data and relate it with eachother , without repeating the same data multiple times ,
+      6. It will reduce memory efficient and increase the fastness in retrieval of data 
+    
+    SQL vs MS SQL:
+      SQL:
+          1.SQL- structured Query Language
+          2.It is used to talk to our databases 
+          3.It is the standard every RDBMS use inside
+          4.Its like a programming language for databases
+
+      MS SQL :
+          1. It is a software that uses SQL inside to manipulate the data in the db 
+          2. Its like a wrapper on the SQL but with lots of functionality included 
+          3. these functionalities what made the retrieval and manipulation more efficient and faster.
+
+    In MS SQL:
+    Operations that we can perform on DATABASES:
+        1.Listing
+        2.Creating
+        3.Use
+        4.Dropping
+      
+
+        1.Listing : Checking the existing Databases 
+          this can be done by using this query
+
+            SELECT name FROM sys.databases            
+            (or) 
+            EXEC sp_databases 
+
+            (NOTE: It is a case-insensitive language - meaning typecase is irrelevent )
+
+          Built-in database & uses:
+              you can find 4 main built in databases There
+              1.master:
+                1.tracks all system-level things -like databases, logins ,settings
+                2.if its down sql server wont run
+              2.model:
+                1.template for new databases 
+                2.if you change something here ,next new databases must follow the template from here
+              3.msdb:
+                1.used to store things like jobs,alerts and backup history
+                2.it is used to automate the tasks
+              4.tempdb:
+                1. a temporary workspace for sorting , joins and temp tables
+                2. it will reset everytime the server restarts
+
+        2.Creating : creating a database in the dbms(MS SQL)
+          this can be done by this query
+
+              CREATE DATABASE {database_name}
+        
+        3.Use : to get inside a database "USE" keyword is used 
+          1.this is also used to change the database 
+          2.to move from one db to another db , we can use "USE" keyword.
+          3.this can be done by this query
+
+            USE {database_name}
+
+          4.SELECT DB_NAME() - this function returns the current database
+          
+          5.To check the list of tables present in the db:
+              SELECT name FROM sys.tables;
+
+        4.Dropping : delete or drop database
+          1. this can be done by this query
+
+            DROP DATABASE {database_name}
+
+    CRUD Operations:
+      1.Create , Read/Retrieve , Update , Delete Operations
+      2. these are basic operations that every table follows
+
+      3.Creating a Table:
+
+        Before performing the operations , we need to Create a table to perform these actions on the table:
+          we can create by using this query:
+
+          CREATE TABLE {table_name}(
+            column1 type constraints , 
+            column2 type constraints ....
+            )
+
+          To check the specifics of the table : 
+           we can run:
+              EXEC sp_help '{Table_name}'
+
+      1.create  
+          INSERT : To add new records
+          query structure:
+              INSERT INTO {table_name} ({column1 ,column2, column3,....,columnN}) 
+              VALUES({value1,value2,value3...,valueN})
+
+            remember the no of columns must be equal to no of VALUES
+          
+            also : 
+              case 1:if you want to provide all the values in the table then you dont need to mention the coulmns at all
+
+                query: INSERT INTO {table_name} 
+                    VALUES ({all values separated by commas(,)})
+
+              case 2: if you want to enter multiple rows simultaneously 
+
+                query: INSERT INTO {table_name} 
+                    VALUES ({all values separated by commas(,)}) , ({all values separated by commas(,)}) ,...
+
+      2.read/retrieve 
+          SELECT : To  identify  which  tables  and  columns  in  the  data source are to be used.
+
+          Assume table: students(id , name , age , marks , phone number)
+
+          cases:
+            1. to get all data from table:
+                SELECT * FROM students
+
+            2. to get particular column like name or age or anything like that
+                SELECT name FROM students 
+
+            3. to get multiple columns simultaneously
+                SELECT name, age , marks from students
+            
+            4. to get the data of the row 
+                SELECT * FROM students 
+                WHERE  id=2
+            
+            5.to get the particular column of the row :
+                SELECT name FROM students 
+                WHERE id=3
+
+      3.Update
+          UPDATE : To modify the fields of a record.  
+
+            UPDATE students (table you want to edit)
+            SET name='virat kohli' (new value here)
+            WHERE id='3' (exact row where you want to edit)
+
+      4.delete
+          DELETE : To delete records
+
+            DELETE FROM students
+            WHERE id=2
+
+          -to delete all the data from the table
+
+            DELETE FROM stduents
+            WHERE 1=1 (Always True , so every record gets deleted)
+          
+          TRUNCATE:To remove all the records from the table but table structure still exists
+
+            TRUNCATE table {table_name}
+
+          Truncate > Delete in deleting whole data (In Speed)
+            reason : delete will line by line where as truncate will do at once
+
+    DataType:
+      1.An attribute that defines the kind of data a column in a db can hold
+      2.like numbers, text , dates or boolean values etc
+
+      Most widely used :
+          1. Numeric 
+            INT|BIGINT | FLOAT | DECIMAL/NUMERIC 
+
+              Integer:
+
+                INT
+                  range : (-2^31 to 2^31 -1)
+                  memory : 4 bytes
+                BIGINT
+                  range:(-2^63 to 2^63 -1)
+                  memory :8 bytes
+                SMALLINT
+                  range:(-2^15 to 2^15 -1)
+                  memory:2 bytes
+                TINYINT 
+                  range: 0 to 255
+                  memory: 1 bytes
+
+              Decimals:
+                DECIMAL(5,2)
+                  -here 5 is the total maximum digits that the number can have
+                  -here 2 is the compulsary no of digits after the decimal 
+                    eg: 155.32 , 1.43 ,0.32
+                    not eg: 1150.1 ,3.2 
+
+          2. String - VARCHAR| CHAR
+              CHAR- use char when the sizes of the column are constant /consistent 
+                  eg: IN ,US ,UK , RS ,GN , SA ,NZ etc (similar sizes)
+              
+              VARCHAR-use varchar when teh sizes of the coulmns are variable->varying so much 
+                  eg: sonu , star knowledge ,hi etc (variable sizes)
+              
+          3. date - DATE 
+              DATE- used when you want to store date in the column
+                format : yyyy-mm-dd
+              
+          4. date time - DATETIME
+            when you want to store both date and time 
+
+          5.boolean - BIT(0/1)
+            when you want to store only 2 values
+
+    Constraints:
+      A constraint decides what kind of data is allowed in a column 
+      simply we can say 
+          constraints are the rules that a data must be followed to exist in the database
+
+      Primary Key:
+        1. The value should be Unique and not null
+        2. A table can have only one Primary key 
+        3. we can PK in following ways:
+
+          case 1: at the end of the column
+            CREATE TABLE Students (
+                StudentID INT PRIMARY KEY,
+                FirstName VARCHAR(50) NOT NULL,
+                LastName VARCHAR(50) NOT NULL
+            );
+
+          case 2: at the end of the table
+              CREATE TABLE Students (
+                  StudentID INT NOT NULL,
+                  FirstName VARCHAR(50) NOT NULL,
+                  LastName VARCHAR(50) NOT NULL,
+                  CONSTRAINT PK_Students PRIMARY KEY (StudentID)
+              ); 
+
+              here PK_Students is  a variable for that column
+
+          case 3: If you need to use two or more columns to uniquely identify a record
+              CREATE TABLE OrderDetails (
+                  OrderID INT NOT NULL,
+                  ProductID INT NOT NULL,
+                  Quantity INT,
+                  CONSTRAINT PK_OrderDetails PRIMARY KEY (OrderID, ProductID)
+              );
+
+      UNIQUE:
+
+        1.UNIQUE constraint makes sure that no two rows in a table have the same value in a column.
+        2.It helps to prevent duplicate data, like the same email or phone number being used twice.
+        3.However, NULL is allowed — but only once (because NULL is treated as "unknown", and SQL allows one unknown value in a unique column).
+
+      NOT NULL: 
+
+        1.If you dont want any value in that column to be null then 
+
+                    CREATE TABLE customers(
+                        id INT NOT NULL,
+                        name VARCHAR(100) NOT NULL
+                    );      
+
+      DEFAULT Value:
+        It is used to insert a value if nothing is inserted , default gets activated and inserts the default value that was provided
+              
+              create table account (
+                    id INT identity (1,1) Primary key,
+                    name VARCHAR(100) Not null,
+                    email VARCHAR(100) Unique,
+                    created_at DATETIME DEFAULT GETDATE()
+                );
+              here with out providing anything in the created_at value , the system current date will taken as default value
+
+      IDENTITY :
+          1.It is used to automatically generate unique numbers for column when new rows are inserted into a table.
+          2.It works like auto-increment, usually for primary key columns.
+          3.What IDENTITY(1,1) means:
+              Start at 1 ,Increase by 1 each time
+
+          Create table account (
+              id INT identity(1,1) Primary key,
+              name VARCHAR(100) Not null,
+              email VARCHAR(100) Unique,
+              created_at DATETIME DEFAULT GETDATE()
+            );
+
+    Relational Operators:
+        used to compare values and determine a logical relationship between them, 
+        returning a Boolean result (True/False, or 1/0)  
+        mostly used along with the where clause for checking conditions
+
+        Types:
+
+            1.Less than (<) : Checks if one value is smaller than another.
+            2.Greater than (>) : Checks if one value is larger than another.
+            3.Less than or equal to (<=) : Checks if one value is smaller than or equal to another.
+            4.Greater than or equal to (>=) : Checks if one value is larger than or equal to another.
+            5.Equal to (=) : Checks if two values are the same.
+            6.Not equal to (!=) : Checks if two values are different.
+
+    Wild Cards:
+
+        It is widely used with LIKE clause/operator
+
+            1. % (Percent):
+                Matches zero or more characters.
+                
+                Example Pattern: WHERE Name LIKE 'A%n'
+                Result Example: "Ann", "Adrian", "Allen"
+
+            2. _ (Underscore):
+                Matches exactly one single character.
+
+                Example Pattern: WHERE Code LIKE 'B_ll'
+                Result Example: "Ball", "Bell", "Bill"
+
+            3. [ ] (Brackets):
+                Matches any single character within the specified set or range.
+
+                Example Pattern: WHERE City LIKE '[LMC]ondon'
+                Result Example: "London", "Mondon", "Condon"
+                Range Example: LIKE '[A-C]at' matches "Aat", "Bat", "Cat"
+            
+            4. [^] (Caret inside Brackets)
+                Matches any single character not in the specified set or range.
+                
+                Example Pattern: WHERE Grade LIKE '[^AB]%'
+                Result Example: "C", "D", "Fail" (anything not starting with A or B)         
+
+    Clauses:
+        1.A SQL clause is a part of a SQL statement 
+        that defines specific actions or conditions for querying, filtering, or organizing data in a database.  
+
+        Where | Distinct | Order By | Like | TOP
+
+        1.WHERE:
+            1.Filters rows based on a condition
+            2.Example
+                SELECT * FROM employees WHERE dept = 'IT
+                select * from account where id%2=0 
+                select * from account where id+2=4
+                select * from account where (id-2)%2!=0
+
+        2.DISTINCT:
+            1.Removes duplicate rows from the result set
+            2. sorts the order as well
+            3.Example
+              SELECT DISTINCT dept FROM employees
+
+        3.ORDER BY:
+            1.Sorts results by one or more columns
+            2.By deault it is ASC (in ascending order small-> big)
+            3. With the help of DESC, you can them in descending order (big -> small)
+            4. we can apply order by on any thing like number , data(earlier -> later) , string (alphabetical order) 
+
+            5.Example
+              SELECT * FROM employees ORDER BY salary    
+              SELECT * FROM employees ORDER BY salary DESC  
+
+            6.multiple columns sort simultaneously
+                eg:
+                    select * from employees order by salary, first_name      
+
+        4.LIKE:
+            1.Finds patterns in text (wildcards: %, _)
+            2. it is also called LIKE operator
+
+            cases can be:
+                Starts with 'A': LIKE 'A%'
+                Starts with 'A' or B: LIKE '[AB]%'
+                Not starts with A: LIKE '[^A]%'
+                Ends with 'A': LIKE '%A'
+                Contains 'A': LIKE '%A%'
+                Second character is 'A': LIKE '_A%'
+
+            3.Example
+              SELECT * FROM employees WHERE fname LIKE 'A%'
+
+        5.TOP:
+            1.Limits number of rows returned (MSSQL only)
+            3.Example
+              SELECT TOP 5 * FROM employees;    
+
+    Logical Operators:
+
+        Logical operators in SQL combine boolean expressions to filter data based on multiple conditions. 
+        
+        The main operators are AND, OR, and NOT.
+          
+          1.AND operator: 
+            return TRUE only if both conditions separated by AND are true. 
+
+            For example, to find employees in 'Sales' with a salary over 50,000, 
+               WHERE Department = 'Sales' AND Salary > 50000.
+          
+          2.OR operator:
+            returns TRUE if at least one of the conditions is true. 
+            This increases results. 
+            
+            For example, to find employees in 'Sales' or 'Marketing'
+                WHERE Department = 'Sales' OR Department = 'Marketing'.
+
+          3.NOT operator:
+            reverses the outcome of a condition. 
+          
+            For example, to find all employees who are not from the 'USA' 
+                WHERE NOT Country = 'USA'.
+             
+    Special Operators:
+
+      IN Operator:
+        used in the WHERE clause to specify multiple values 
+        It act as a shorthand for multiple OR conditions.
+
+        Syntax:
+            SELECT column_name(s)
+            FROM table_name
+            WHERE column_name IN (value1, value2, value3, ...);
+
+        Eg: 
+            select * from students 
+            where class in (9,10,12)    
+            
+      NOT IN Operator:
+        Used in the WHERE clause to specify multiple values to exclude from the result set.
+        It acts as a shorthand for multiple != (not equal to) conditions combined with AND.
+
+        synttax:
+          SELECT column_name(s)
+          FROM table_name
+          WHERE column_name NOT IN (value1, value2, value3, ...);
+
+          eg:
+            SELECT * FROM students 
+            WHERE class NOT IN (9, 10, 12);
+
+      BETWEEN Operator:
+           IT is a logical operator used to select a range of values including the specified boundaries. 
+           It works as a shorthand for using a combination of the >=  and <= comparison operators with AND. 
+           filters records that fall within a specific, continuous range of values.
+
+           Syntax:
+                SELECT column_name(s)
+                FROM table_name
+                WHERE column_name BETWEEN value1 AND value2;
+
+           eg:
+              select * from students 
+              where student_class between 9 and 12     
+
+      CASE operator:
+          It is a  conditional expression that implements if-then-else logic directly within your queries. 
+          It evaluates conditions one by one and
+          returns a single value based on the first condition that is met, then stops.
+
+          Eg:
+               select student_name,
+                case
+                  when student_age=15 then 'Not Nibba'
+                  when student_age=14 then 'Medium Nibba'
+                  else 'Nibba'
+                end as student_maturity
+              from students
+
+      IS NULL:
+          Used in the WHERE clause to filter rows that contain a missing or unknown value.
+
+          eg:
+            SELECT * FROM Employees WHERE ManagerID IS NULL;
+
+    Aggregate Functions:
+        1.aggregate functions perform a calculation on a set of values and return a single summarizing value
+        2.they always return the same result when run on the same input data. 
+        3.They are essential for generating metrics like totals, averages, and counts
+        
+          1.SUM():
+            Adds up all non-null numeric values.	
+            eg:
+              SUM(Revenue)
+          
+          2.AVG():
+            Calculates the mean of non-null numeric values.	
+            eg:
+              AVG(Price)
+          
+          3.COUNT():
+            Returns the number of rows (including NULLs with *) or non-null values (with column name).
+            eg:
+              COUNT(*)
+              
+          4.MIN() / MAX():
+          	Retrieves the smallest or largest value in a set.	
+            eg:
+              MAX(OrderDate)
+              MIN(Price)  - param is a column
+
+          5.STRING_AGG()
+          	Concatenates string values into a single string with a specified separator.	
+            eg:
+              STRING_AGG(Email, ';')
+
+          6.APPROX_COUNT_DISTINCT():
+            Provides a fast, approximate count of unique values for massive datasets.	
+            eg:
+              APPROX_COUNT_DISTINCT(UserID)
+
+    GROUP BY Clause:
+
+        1.BASIC Group by:
+            1.GROUP BY clause is used to arrange identical data into groups
+            2.It is a fundamental tool for summarizing and analyzing large datasets.
+            3. GROUP BY is almost always used with functions like COUNT(), SUM(), AVG(), MAX(), or MIN() to perform calculations on each group.
+
+            Basically when you put group by  , it will divided into groups based on the column 
+            now we can perform aggregate functions on the particular group 
+
+
+            syntax:
+              SELECT column_name, COUNT(*) 
+              FROM table_name 
+              GROUP BY column_name;
+
+              eg: select student_class, avg(student_age) from students group by student_class
+
+        2.Multi-Level  Grouping :
+            1. Multi-level grouping (also called grouping by multiple columns) allows you to break down your data into more specific, granular subsets
+            2. Instead of looking at one big category, you can see how data behaves across combinations of categories.     
+            3. It like folder structure , one common group(folder) inside the  group we can create sub groups(sub folders)
+            4. Any column in your SELECT list that isn't inside a function (like SUM or COUNT) must be included in your GROUP BY clause.
+            
+            eg: 
+                lot of depts like Tech , Finance , Marketing etc are there 
+                in that we want a group of people from same city:
+                    Tech:
+                      bengaluru 
+                      vijayawada
+                      chennai
+                      hyderabad
+
+                    Finance:
+                      bengaluru 
+                      vijayawada
+                      chennai
+                      hyderabad
+
+                    Marketing:
+                      bengaluru 
+                      vijayawada
+                      chennai
+                      hyderabad  
+
+            eg:
+              SELECT Continent, Country, COUNT(*) 
+              FROM World_Stats
+              GROUP BY Continent, Country;
+                        
+    Having Clause:
+       1.The HAVING clause is used in SQL to filter data after it has been grouped.
+       2.While it looks similar to the WHERE clause, it serves a specific purpose: filtering based on aggregate functions (like SUM, COUNT, or AVG).
+       3.You cannot use aggregate functions inside a WHERE clause because WHERE filters individual rows before they are summarized
+       4.To filter based on the total or average of a group, you must use HAVING
+
+       eg:
+        SELECT City, SUM(SalesAmount) AS TotalSales
+        FROM Orders
+        GROUP BY City
+        HAVING SUM(SalesAmount) > 5000;
+
+        --using having clause in group by
+        select student_class, student_age ,count(student_age) 
+        from students
+        group by student_age ,student_class
+        having count(student_age)>1
+
+    GROUP BY ROLLUP:
+         1.Group by rollup is an extension  of the group by clause. 
+         2.It generates subtotals and a grand total for a set of columns. 
+         3.It adds extra row containing the 
+         4. In the result set, a NULL value in a column often indicates that the row is a subtotal for the level above it, not that the data itself is missing. 
+
+          eg:
+            SELECT 
+                Country, 
+                State, 
+                SUM(Sales) AS TotalSales
+            FROM 
+                Orders
+            GROUP BY 
+                ROLLUP(Country, State);
+     
+        COALESCe Function:
+          coalesce  function is used to remove the NULL and replace it with some "string"
+            eg:
+              SELECT department, COALESCE(city, 'Total') as city, COUNT(emp_id)
+              FROM employees GROUP BY ROLLUP (department, city)
+              ORDER BY department
+
+    Sub Queries:
+     1. A subquery is  also called the an inner query or nested query
+     2. it is a query inside a query
+     3. It is a query nested inside a SELECT, INSERT, UPDATE, or DELETE statement 
+
+     4. the subquery runs first and gives a result
+        then the main query runs using the result of the sub query
+     eg:
+
+      SELECT emp_id, fname, lname, salary
+      FROM employees
+      WHERE salary > (
+      SELECT AVG(salary)
+      FROM employees
+      );
+
+        types of subqueries:
+            1. single-row
+                returns one value after executing
+                usually used in Where, Having clause
+                basically returns one row or one column 
+
+                eg:
+                    select student_name ,student_age 
+                    from students 
+                    where student_age >(
+                    select avg(student_age) 
+                    from students
+                    )
+
+            2.multiple-row :
+                return multiple rows 
+                usually used in in ,any ,all 
+                basically returns multiple coulmns
+
+                eg:
+                  select student_name , student_age
+                  from students
+                  where student_age in (select student_age 
+                              from students 
+                              where student_age>14)
+
+                              
+
+            3.correlated :
+                it depends on outer query
+                usually used in where, select
+                return varies , based on the outer query
+
+            4. Inline view: 
+                inside from , acts like temporary table
+                usually used in form 
+                returns table-like view            
+
+    String functions:
+      CONCAT(s1, s2, ...): 
+        Joins multiple strings together. 
+        It automatically handles NULL values by treating them as empty strings.
+
+      CONCAT_WS(sep, s1, s2, ...): 
+        "Concatenate With Separator"—joins strings using a specified delimiter 
+        (e.g., a comma).
+        
+      SUBSTRING ('string' 1,3):  
+          creates sub string indexes provided 
+          eg: substring('string' ,1,3) ->str
+
+      REPLACE ( 'a string' , 'a' , 'b'):
+        replaces the string
+        eg: replace ('sonu here','here', 'there')
+
+      REVERSE('string')
+         reverses the string
+         eg: reverse('sonu') -> unos
+
+      LENGTH('string'):
+        gives the length of the string
+          eg: length('sonu') ->4
+
+      UPPER and LOWER
+        upper -changes from lower case to upper
+        lower - upper to lower 
+          eg: upper('sonu') -> SONU 
+
+      LEFT and RIGHT:
+        left: to get left side substring  
+        right : to get right side substring
+        eg: left('sonuhere' , 4) -> sonu    , right('sonuhere' , 4) -> here
+
+      TRIM:
+        used to remove spaces either side 
+        eg: trim('      sonu     ') -> sonu
+
+      STRING_AGG(col, sep): 
+        An aggregate function that joins values from multiple rows into a single string.
+
+      STRING_SPLIT(str, sep): 
+        A table-valued function that breaks a single string into multiple rows based on a separator. 
+
+    Date Functions:
+
+        GETDATE() :
+          returns current date  and time
+
+        DATEADD(interval, number, date)
+          adding the interval to the date
+              dateadd(month/year/day , 'no of months/days/years to be added' , 'to the date')
+              eg:
+                dateadd(year , 5 ,getdate())
+
+        DATEDIFF(interval, start_date, end_date)
+          subtracting the dates on basis of month/day/year
+              datediff(month/year/day , 'startdate' , 'enddate')
+              eg:
+                datediff(year , getdate() ,'2026-12-24')
+        
+        DATEPART(interval, date) / YEAR(date), MONTH(date), DAY(date)
+          to get the required interval of the date
+          eg:
+            year(getdate()) -> 2025
+            month(2025 -08 -05) ->08
+        
+    Altering Tables:
+      to change the table structure , constraint , column etc 
+
+      -> To add and drop a column from the table:
+            
+          to add a column  
+            ALTER TABLE employees
+            ADD phone VARCHAR(15);
+
+            to update column datatype also same query is used
+
+          to drop a column   
+            ALTER TABLE employees
+            DROP COLUMN phone;    
+
+      ->  add/ drop a constraint
+
+          You add or remove constraints using the ALTER TABLE  command  
+
+            to add constraint
+              eg:
+                ALTER TABLE table_name
+                ADD CONSTRAINT constraint_name CONSTRAINT_TYPE (column_name);
+
+                ALTER TABLE Employees
+                ADD CONSTRAINT UC_EmployeeID UNIQUE (EmployeeID);
+
+            to drop constraint
+                ALTER TABLE table_name
+                DROP CONSTRAINT constraint_name;
+
+                eg:
+                  ALTER TABLE Employees
+                  DROP CONSTRAINT UC_EmployeeID;
+
+    CHECK Constraint
+      The CHECK constraint is a rule that limits the value range that can be placed in a column. 
+      It ensures that data inserted into a table adheres to a specific condition, maintaining data integrity.  
+
+      eg:
+        CREATE TABLE Persons (
+            ID int NOT NULL,
+            Name varchar(255) NOT NULL,
+            Age int CHECK (Age >= 18)
+        );
+
+    Relationship:
+        1.A relationship in a database context is a link between two tables 
+        2.that allows them to share and organize data efficiently. 
+        3.It prevents data redundancy and ensures that data across 
+        4.different tables remains consistent.
+     
+    FOREIGN KEY   
+
+        A Foreign Key (FK) is a column (or group of columns) in one table 
+        that points to the Primary Key (PK) in another table.
+
+        Key Features:
+          - It acts as a bridge between two tables.
+          - It enforces "Referential Integrity" 
+            (you cannot have a record in the child table that doesn't exist in the parent table).
+          - Example: 'CustomerID' in an 'Orders' table is a 
+                      Foreign Key referencing 'CustomerID' in the 'Customers' table.
+
+            create table table_name(
+              column_name int
+              column_name2 int 
+
+              foreign key (column_name2) references other_table(primary_key of other_table)
+            )     
+
+            eg:
+                CREATE TABLE Users (
+                    UserID INT PRIMARY KEY,
+                    UserName VARCHAR(50)
+                );
+
+                CREATE TABLE Orders (
+                    OrderID INT PRIMARY KEY,
+                    OrderDate DATE,
+                    UserID INT,
+                    FOREIGN KEY (UserID) REFERENCES Users(UserID)
+                );     
+
+    TYPES OF RELATIONSHIPS
+
+      A. One-to-One (1:1)
+        Each record in Table A is linked to exactly one record in Table B.
+        Example: One User has exactly one Passport.
+
+      B. One-to-Many (1:N)
+        A single record in Table A can be linked to multiple records in Table B.
+        This is the most common type of relationship.
+        Example: One Department can have many Employees.
+
+      C. Many-to-Many (M:N)
+        Multiple records in Table A can be linked to multiple records in Table B.
+        Requirement: This requires a "Junction Table" or "Linking Table" 
+        to hold the foreign keys from both tables.
+        Example: One Student can enroll in many Courses, and one Course can have many Students.
+
+    CASCADE ON DELETE
+
+      When a record in a parent table is deleted, "CASCADE DELETE" 
+      automatically removes all related records in the child table.
+      
+      Syntax Example:
+        CONSTRAINT fk_user FOREIGN KEY (UserID) 
+        REFERENCES Users(UserID) ON DELETE CASCADE;
+      
+        Why use it? 
+        It maintains data integrity by preventing "orphaned" 
+        records (rows in a child table pointing to a non-existent parent).
+
+    WHAT ARE JOINS?
+
+      JOINS are clauses used to combine rows from two or more tables 
+      based on a related column between them (usually Primary and Foreign Keys).
+
+      CROSS JOIN:
+        Produces a Cartesian Product of both tables. 
+        It matches every row from Table A with every row from Table B.
+
+        Result Size: (Rows in A) * (Rows in B)
+        Example: 10 colors CROSS JOIN 10 sizes = 100 variations.
+
+      INNER JOIN
+        The most common join. 
+        It returns only the records where there is a match in BOTH tables.
+        If a row in Table A doesn't have a match in Table B, it is excluded.
+
+      LEFT & RIGHT JOIN 
+
+        LEFT JOIN: 
+          Returns ALL records from the left table, and the matched records from the right table. 
+          If no match exists, NULLs are shown for the right side.
+        
+        RIGHT JOIN: 
+          Returns ALL records from the right table, and the matched records from the left table. 
+          If no match exists, NULLs are shown for the left side.
+
+      FULL OUTER JOIN 
+        Returns all records when there is a match in either left or right table. 
+        It combines the results of both LEFT and RIGHT joins.
+        If there is no match, the missing side will contain NULL.
+
+    OUTER & CROSS APPLY 
+
+      Used primarily in SQL Server to join a table to a Table-Valued Function (TVF) 
+      or a subquery that refers to columns from the outer table.
+      
+      CROSS APPLY: 
+        Acts like an INNER JOIN 
+        (returns rows only if the function produces a result set).
+      
+      OUTER APPLY: 
+        Acts like a LEFT JOIN 
+        (returns rows from the left table even if the function produces no result).
+
+    SUMMARY ON JOINS
+
+      INNER JOIN  -> Intersection only
+      LEFT JOIN   -> Left Circle + Intersection
+      RIGHT JOIN  -> Right Circle + Intersection
+      FULL JOIN   -> Everything from both circles
+      CROSS JOIN  -> Everything * Everything
+
+    UNION
+
+      The UNION operator combines the result-set of two or more SELECT 
+      statements into a single vertical result.
+      
+      Rules:
+        - Each SELECT statement must have the same number of columns.
+        - Columns must have similar data types.
+        - Columns in each SELECT must be in the same order.
+      
+      Types:
+        - UNION: Removes duplicate rows (default).
+        - UNION ALL: Keeps all rows, including duplicates (faster performance).
+
+      eg:
+        SELECT City FROM Customers
+        UNION
+        SELECT City FROM Suppliers;
+
+    EXCEPT (MINUS)
+
+      The EXCEPT operator returns all unique rows from the first query 
+      that are NOT present in the result set of the second query.
+    
+      Logic: Result = (Table A) - (Table B)
+      Note: In Oracle databases, this operator is called "MINUS".
+
+    WHAT IS SELF JOIN?
+
+      A SELF JOIN is a regular join, but the table is joined with itself.
+      It is used to compare rows within the same table or to query 
+      hierarchical data.
+      
+      Requirement: 
+        Since you are using the same table twice, you MUST use table ALIASES 
+        to give the table two different names (e.g., TableA as 'e' and 'm').
+      
+      Use Cases:
+        - Employee-Manager relationships: Finding the name of an employee's 
+          manager when both are in the same 'Employees' table.
+        - Hierarchical Data: Categories and subcategories within one table.
+        - Finding Duplicates: Comparing rows to identify matching values.
+
+      eg:
+        SELECT e.Name AS Employee, m.Name AS Manager
+        FROM Employees e
+        INNER JOIN Employees m ON e.ManagerID = m.EmployeeID;
+
+    WHAT IS A VIEW?
+   
+      A VIEW is a virtual table based on the result-set of an SQL statement.
+        - It does NOT store data physically (unless it's a Materialized View).
+        - It acts as a searchable object that hides complex query logic.
+        - Security: You can give users access to a VIEW without giving them 
+          access to the underlying base tables.
+      
+        Syntax: CREATE VIEW view_name AS SELECT ...
+
+    WINDOW FUNCTIONS
+
+      Window functions perform calculations across a set of table rows that 
+      are related to the current row.
+
+      Unlike GROUP BY, window functions do NOT collapse rows; 
+      each row retains its unique identity while showing the calculated aggregate.
+      
+      Key Keyword: OVER() 
+        - Defines the "window" or subset of data to look at.
+        - PARTITION BY: Divides the rows into groups (like GROUP BY).
+        - ORDER BY: Sorts rows within each partition.
+
+    ROW_NUMBER, RANK & DENSE_RANK 
+
+      These functions assign a mathematical rank to rows within a partition.
+      
+      - ROW_NUMBER(): 
+          Assigns a unique sequential integer starting from 1. 
+          No duplicates, even if values are tied.
+      
+      - RANK(): 
+          Assigns a rank based on value. 
+          If there is a tie, it skips 
+        the next rank position (e.g., 1, 2, 2, 4).
+      
+      - DENSE_RANK(): 
+        Assigns a rank based on value. If there is a tie, 
+        it does NOT skip the next position (e.g., 1, 2, 2, 3).
+
+      4. LAG & LEAD
+
+        These "Value Functions" allow you to access data from other rows 
+        without using a SELF JOIN.
+        
+        - LEAD(col): Accesses data from the NEXT row in the result set.
+        - LAG(col): Accesses data from the PREVIOUS row in the result set.
+        
+        Use Case: Comparing current month's sales to previous month's sales.
+
+    WINDOW FUNCTIONS - ROWS BETWEEN 
+
+        The "Frame Clause" (ROWS BETWEEN) defines exactly which rows 
+        around the current row should be included in the calculation.
+        
+        Common Keywords:
+          - UNBOUNDED PRECEDING: From the very start of the partition.
+          - UNBOUNDED FOLLOWING: To the very end of the partition.
+          - CURRENT ROW: The row currently being processed.
+          - N PRECEDING: 'N' rows before the current row.
+        
+         Example (Running Total):
+         SUM(Salary) OVER(ORDER BY Date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+
+          SELECT 
+              Name, Salary,
+              RANK() OVER(PARTITION BY Dept ORDER BY Salary DESC) as SalaryRank,
+              LAG(Salary) OVER(ORDER BY Date) as PreviousSalary
+          FROM Employees;
+
+    STORED ROUTINES 
+      A Stored Routine is a set of SQL statements with an assigned name, 
+      stored in the database server.
+      Types: 
+        Stored Procedures (SP) 
+        User Defined Functions (UDF).
+      Benefits: 
+        Reduced network traffic 
+        better security (SQL injection protection) 
+        code reusability.
+
+    STORED PROCEDURES (SP)
+      A collection of SQL statements that can be saved and reused.
+      A Stored Procedure is a prepared collection of one or more SQL statements saved in a DBMS. 
+      It acts as a reusable unit of work that can be invoked repeatedly by name, 
+      allowing for complex business logic to be centralized within the database itself.
+
+      Key Components
+        Name: A unique identifier used to call the procedure.
+        Parameters: Optional inputs and outputs that allow the procedure to act dynamically.
+        Body: The actual SQL logic enclosed within BEGIN and END keywords.
+        Variables: Local placeholders used for temporary storage and calculations during execution. 
+      
+      Syntax (SQL Server): 
+                            CREATE PROCEDURE ProcedureName 
+                            AS 
+                            BEGIN 
+                            .
+                            .
+                            . 
+                            END;
+
+      Execution: 
+                  EXEC ProcedureName;
+
+      eg:
+          CREATE PROCEDURE dbo.GetEmployeeDetails
+              @EmpID INT -- Input parameter
+          AS
+          BEGIN
+              SELECT FirstName, LastName, JobTitle 
+              FROM HumanResources.Employee 
+              WHERE BusinessEntityID = @EmpID;
+          END;
+
+    SP WITH INPUT and OUTPUT PARAMETERS
+
+      Allows users to pass values into the procedure to filter or modify data dynamically.
+
+        Types of Parameters
+          Input Parameters: 
+            The default type; used to pass values into the procedure.
+
+          Output Parameters: 
+            Used to return values (like a count or a specific record ID) back to the caller. 
+            You must use the OUTPUT keyword.
+
+          Optional Parameters: 
+            Parameters with a defined default value. 
+            If the caller doesn't provide a value, the default is used.
+
+        Syntax: 
+          CREATE PROCEDURE GetUserById 
+          @UserId INT 
+          AS
+          BEGIN
+           .
+           .
+           . 
+          END
+
+        Execution: 
+          EXEC GetUserById @UserId = 101; -- using param
+          EXEC GetUserById 101:           -- just value (order of values is very important here) 
+
+        eg:
+          CREATE PROCEDURE dbo.uspGetProducts
+              @CategoryID INT,                        -- Required Input
+              @SearchName VARCHAR(50),                -- Required Input
+              @ProductCount INT OUTPUT                -- Output parameter
+          AS
+          BEGIN
+              SELECT ProductID, ProductName, ListPrice
+              FROM Production.Product
+              WHERE CategoryID = @CategoryID 
+                AND ProductName LIKE @SearchName;
+
+              
+              SELECT @ProductCount = @@ROWCOUNT;      -- Assign the count of results to the output parameter
+          END;
+
+    LIST & ALTER SP
+      List SPs: 
+        Query system tables
+
+          SELECT * FROM sys.procedures
+
+      Alter SP: 
+        Use the ALTER PROCEDURE command to modify existing logic 
+        without dropping and recreating the procedure.
+
+    PROCEDURAL LOGIC IN SP 
+       Procedural Logic is what transforms a simple collection of queries into a functional program. 
+       By using Control-of-Flow language, you can direct how T-SQL statements are executed 
+       based on conditions, loops, and error handling
+
+      SPs support programming constructs:
+
+        IF...ELSE: 
+          - used for Conditional execution.
+          syntax:
+            Inside Begin block of SP:
+              IF (condition)
+                BEGIN 
+                  queries...
+                END
+              ELSE
+                BEGIN
+                  queries...
+                END
+
+        WHILE LOOPS: 
+          -used for repetitive tasks.
+          eg:
+            DECLARE @Counter INT = 1;
+
+            WHILE (@Counter <= 10)
+            BEGIN
+                -- Do something
+                SET @Counter = @Counter + 1; -- Manual increment required
+                
+                IF (@Condition) BREAK;       -- Exit loop
+                IF (@Condition) CONTINUE;    -- Skip to next iteration
+            END
+
+        BEGIN...TRY/CATCH: 
+          - used for error handling and transaction management.
+          eg:
+            BEGIN TRY
+
+                BEGIN TRANSACTION;
+                    -- SQL Statements
+                COMMIT TRANSACTION;
+
+            END TRY
+            BEGIN CATCH
+                IF @TRANCOUNT > 0 ROLLBACK TRANSACTION; -- Undo if failed
+                
+                -- Error detail functions:
+                SELECT 
+                    ERROR_NUMBER() AS ErrorNum,
+                    ERROR_MESSAGE() AS ErrorMsg,
+                    ERROR_SEVERITY() AS Severity;
+                    
+                THROW; -- Optional: Re-raises the error to the app
+            END CATCH
+
+    USER DEFINED FUNCTIONS
+
+      A function that returns exactly one value (string, integer, etc.).
+      Unlike Stored Procedures, functions are meant to be deterministic 
+      It is side-effect free meaning it wont effect the tables in the dataabase.
+
+      Limitation: 
+        Cannot be used to perform DML (Insert/Update/Delete).
+      Usage: 
+        SELECT dbo.CalculateTax(Salary) FROM Employees;
+
+      1. Scalar Functions(UDF) (Returns One Value)
+          A Scalar UDF returns a single data value (eg: an integer, string, or decimal).
+
+          Syntax:
+
+              CREATE FUNCTION schema_name.function_name 
+              (
+                  @Parameter1 DataType, 
+                  @Parameter2 DataType
+              )
+              RETURNS ReturnDataType
+              AS
+              BEGIN
+                  DECLARE @Result ReturnDataType;
+                  
+                  -- Logic here
+                  SET @Result = @Parameter1 + @Parameter2;
+                  
+                  RETURN @Result;
+              END
+              
+          Example: Tax Calculator
+          
+              CREATE OR ALTER FUNCTION dbo.fn_CalculateTax
+              (
+                  @Amount DECIMAL(18,2),
+                  @TaxRate DECIMAL(5,2)
+              )
+              RETURNS DECIMAL(18,2)
+              AS
+              BEGIN
+                  RETURN (@Amount * (@TaxRate / 100));
+              END;
+              
+          Usage in a SELECT statement    
+              SELECT 
+                  ProductName, 
+                  Price, 
+                  dbo.fn_CalculateTax(Price, 7.5) AS SalesTax
+              FROM Products;  
+
+    INDEXES 
+
+      1.Indexes speed up data retrieval at the cost of slower writes.
+      2.Index is a powerful on-disk structure associated with a table or view that speeds up the retrieval of rows. 
+      3.Think of it like an index at the back of a textbook: 
+        instead of reading every page to find a topic (Table Scan), 
+        you look up the keyword and jump directly to the page number (Index Seek).
+
+        Clustered Index: 
+
+          1.Sorts and stores the data rows in the table based on their key values (one per table).
+          2.A Clustered Index determines the physical order of data in a table.
+          3.One per Table: 
+            Since data can only be sorted in one way physically, 
+            you can have only one clustered index per table.
+          4.Automatic Creation: 
+            In MS SQL, creating a PRIMARY KEY automatically creates a Clustered Index on those columns unless specified otherwise.
+          5.The Leaf Level: 
+            In a clustered index, the "leaf nodes" contain the actual data rows themselves.
+
+          6.Syntax:
+            CREATE CLUSTERED INDEX IX_Employees_ID 
+            ON Employees(EmployeeID);
+
+        Non-Clustered Index: 
+          1.A separate structure from the data rows; contains pointers to the data.
+          2.A Non-Clustered Index is a separate structure from the data rows. 
+            It contains the index key values and a "pointer" (Row ID or Clustered Key) to the actual data.
+          3.Multiple per Table: 
+            You can have up to 999 non-clustered indexes per table.
+          4.The Leaf Level: 
+            The leaf nodes contain only the indexed columns and the pointer to the rest of the data.
+
+    WHAT ARE TRIGGERS      
+
+      1.A special type of stored procedure that automatically runs ("fires") 
+      when an event occurs in the database.
+      2.A Trigger is a specialized stored procedure that is "event-driven." 
+      3.Unlike a standard procedure that you call manually with EXEC,  
+        a trigger is automatically executed by the SQL engine in response to a specific data modification event.
+
+      DML Triggers: 
+        Fire on INSERT, UPDATE, or DELETE.
+      Use Case: 
+        Auditing changes—automatically copying a deleted row into a "Deleted_Records" table.
+
+      Syntax to create a trigger:
+        CREATE TRIGGER schema_name.TriggerName
+        ON TableName
+        AFTER INSERT, UPDATE, DELETE  -- Choose one or more
+        AS
+        BEGIN
+            -- Logic using Inserted or Deleted tables
+        END;
+  
+      Example:
+        CREATE TRIGGER trg_AuditEmployeeDeletion
+        ON Employees
+        AFTER DELETE
+        AS
+        BEGIN
+            INSERT INTO Employee_Audit (EmpID, DeletedDate, DeletedBy)
+            SELECT EmployeeID, GETDATE(), USER_NAME()
+            FROM Deleted; -- "Deleted" table holds the rows that were just removed
+        END;
+ 
+    WHAT IS NORMALIZATION
+
+      The process of organizing data to reduce redundancy and improve data integrity.
+      Normalization is a systematic database design technique used to organize tables in a relational database
+
+      1NF: 
+        1.Each column contains atomic (indivisible) values.  
+        2.no repeating groups.
+        3.No comma-separated lists or "arrays" in a cell.
+      
+      2NF: 
+        1.Meets 1NF 
+        2.All non-key columns depend on the entire Primary Key. 
+        3.This only applies to tables with Composite Primary Keys (keys made of two or more columns)..
+
+      3NF: 
+        1.Meets 2NF 
+        2.Non-key columns do not depend on other non-key columns. 
+        3.Everything must depend "only on the key, the whole key, and nothing but the key."
+

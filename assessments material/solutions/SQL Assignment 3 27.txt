@@ -1,0 +1,294 @@
+--sql assignment 3 27
+
+
+    --creating db:
+        create database store_db 
+        use store_db
+
+    -- a. Create Product table
+        create table product (
+            product_id int identity(1,1) primary key,
+            product_code varchar(10),
+            product_name varchar(255),
+            product_desc varchar(255),
+            manufacturer varchar(255),
+            unit_price decimal(9,2),
+            units_in_stock int
+        );
+
+    -- b. Create Customer table
+        create table customer (
+            customer_id int identity(1,1) primary key,
+            customername varchar(255),
+            address varchar(255),
+            contactnumber varchar(255),
+            companyname varchar(255)
+        );
+
+    -- c Create Orders table
+        create table orders (
+            orders_id int identity(1,1) primary key,
+            customer_id int,
+            product_id int,
+            units_ordered int,
+            order_date datetime,
+            foreign key (customer_id) references customer(customer_id),
+            foreign key (product_id) references product(product_id)
+        );
+
+    -- d. Inserting data
+	
+        --Insert data into Product table:
+            insert into product (product_code, product_name, product_desc, manufacturer, unit_price, units_in_stock)
+            values 
+            ('p001', 'lux beauty soap', 'international beauty bar 100g', 'hindustan lever limited', 45.00, 500),
+            ('p002', 'surf excel matic', 'front load detergent powder 1kg', 'hindustan lever limited', 210.00, 150),
+            ('p003', 'dove shampoo', 'daily shine moisturizing 180ml', 'hindustan lever limited', 245.00, 0), -- stock 0 for deletion query
+            ('p004', 'pepsodent g', 'germicheck toothpaste 150g', 'hindustan lever limited', 98.00, 300),
+            ('p005', 'lipton green', 'pure and light green tea 25s', 'hindustan lever limited', 160.00, 120),
+            ('p006', 'rin bar', 'detergent bar for whiteness', 'hindustan lever limited', 20.00, 600),
+            ('p007', 'kissan jam', 'mixed fruit jam 500g', 'hindustan lever limited', 175.00, 80),
+            ('p008', 'bru instant', 'coffee powder 100g', 'hindustan lever limited', 215.00, 95),
+            ('p009', 'vim gel', 'lemon dishwash gel 250ml', 'hindustan lever limited', 65.00, 200),
+            ('p010', 'monitor k', '27-inch gaming monitor', 'samsung', 15000.00, 20),
+            ('p011', 'laptop air', 'm2 chip 256gb ssd', 'apple', 85000.00, 10),
+            ('p012', 'mouse x1', 'wireless optical mouse', 'logitech', 800.00, 50),
+            ('p013', 'headset b', 'noise cancelling headphones', 'sony', 12000.00, 15),
+            ('p014', 'ssd 1tb', 'external portable drive', 'sandisk', 7500.00, 0), -- stock 0 for deletion query
+            ('p015', 'printer 4k', 'wireless inkjet printer', 'hp', 5500.00, 25);
+
+            select * from product
+		
+		--Insert data into cutomers table:
+            insert into customer (customername, address, contactnumber, companyname)
+            values 
+            ('arjun verma', '12 mg road, mumbai', '9876543210', 'verma logistics'),
+            ('priya sharma', '45 park lane, delhi', '9876543211', 'sharma tech solutions'),
+            ('rohit mehta', '78 pine blvd, pune', '9876543212', 'mehta group'),
+            ('ananya das', '101 lake view, kolkata', '9876543213', 'das industries'),
+            ('vikram singh', '22 hill road, shimla', '9876543214', 'singh enterprises'),
+            ('sara khan', '66 ocean drive, chennai', '9876543215', 'khan shipping'),
+            ('amit patel', '88 grand road, surat', '9876543216', 'patel fabrics'),
+            ('neha gupta', '30 sky villas, bangalore', '9876543217', 'gupta associates'),
+            ('rahul nair', '14 coconut grove, kochi', '9876543218', 'nair trading'),
+            ('divya reddy', '50 hyderabad heights', '9876543219', 'reddy construction'),
+            ('manoj mishra', '9 sector 5, lucknow', '9876543220', 'mishra consultancy'),
+            ('sneha joshi', '15 valley view, dehradun', '9876543221', 'joshi exports'),
+            ('kabir malhotra', '11 sky tower, gurgaon', '9876543222', 'malhotra media'),
+            ('ishita jain', '42 diamond street, jaipur', '9876543223', 'jain jewelers'),
+            ('pankaj yadav', '55 rail road, ranchi', '9876543224', 'yadav services');
+
+		--inserting data into orders table:
+            insert into orders (customer_id, product_id, units_ordered, order_date)
+            values 
+            (1, 1, 20, '2025-12-05 10:00:00'),
+            (2, 2, 5, '2025-12-06 14:20:00'),  
+            (3, 5, 2, '2025-11-15 11:30:00'),  
+            (4, 4, 15, '2025-12-10 16:45:00'), 
+            (1, 6, 50, '2025-12-12 09:00:00'), 
+            (5, 10, 1, '2025-12-14 13:00:00'), 
+            (6, 11, 1, '2025-12-15 15:50:00'), 
+            (7, 3, 10, '2025-12-18 12:10:00'), 
+            (8, 9, 2, '2025-12-20 17:30:00'), 
+            (9, 15, 1, '2025-12-21 09:45:00'), 
+            (10, 8, 4, '2025-12-22 11:00:00'), 
+            (11, 7, 3, '2025-12-23 14:05:00'), 
+            (13, 13, 1, '2025-12-24 10:20:00'),
+            (14, 1, 5, '2025-12-24 11:30:00'), 
+            (4, 2, 12, '2025-12-10 16:45:00'); 
+
+    -- e.questions
+        --a. Select all product details
+            
+            select * from product
+
+        --b. Select all Products whose manufacturer is ‘Hindustan Lever Limited’ 
+            
+            select * from product
+            where manufacturer='Hindustan Lever Limited'
+
+        --c. Select all orders done in last one month and display in the format : Product_Name, 
+        --Customer_Name, Company_Name, Order_Date.
+            
+            select 
+            p.product_name,
+            c.customername,
+            c.companyname,
+            o.order_date
+            from orders o
+            inner join customer c on o.customer_id =c.customer_id
+            inner join product p on p.product_id= o.product_id
+            where month(getdate())-month(order_date)<=1
+
+        --d. Select all customers who have ordered for more than 10 items and order by  order count 
+            select c.* , o.units_ordered from customer c
+            inner join orders o on c.customer_id=o.customer_id
+            where o.units_ordered>10
+            order by o.units_ordered desc
+
+        --e. Insert Product_Name, Customer_Name, Company_Name, Order_Date  into another table 
+            select p.product_name,
+            c.customername ,
+            c.companyname,
+            o.order_date 
+            into detailed_order_table
+            from orders o
+            inner join product p on p.product_id=o.product_id
+            inner join customer c on c.customer_id =o.customer_id
+
+            select * from detailed_order_table
+
+        --f. Find average Unit_Price for product of ‘Hindustan Lever Limited’ 
+            
+            select manufacturer,avg(unit_price) 
+            from product
+            group by manufacturer
+            having manufacturer='Hindustan Lever Limited'
+
+        --g. Find the maximum and minimum Unit_Price for product of ‘Hindustan Lever Limited’ 
+            select
+            manufacturer,
+            max(unit_price) as maximum,
+            min(unit_price) as minimum
+            from product 
+            group by manufacturer
+            having manufacturer ='Hindustan Lever Limited'
+
+        --h. Alter Table to add column Total_Price to Orders table 
+                
+                alter table orders
+                add  total_price decimal(12,2) 
+
+        --i. Update Orders table to calculate the Total_Price 
+                
+                update orders 
+                set total_price = o.units_ordered*p.unit_price
+                from orders as o 
+                inner join product p on o.product_id =p.product_id
+
+                select * from orders
+		
+        --j. Alter Table to drop column Total_Price from Orders table 
+            
+                alter table orders
+                drop column total_price
+
+        --k. Delete records from Product table where Unit in stock is 0 
+
+                delete from product
+                where units_in_stock=0
+
+                --here not possible because the current product is already available in orders table
+                --foreign key rule is breaching here
+
+        --l. Alter table to change  CompanyName from varchar(255) to varchar(125) 
+
+                alter table customer
+                alter column companyname varchar(125)
+
+        --m.  Select all customers having a total order of less than 5000 rupees and display in the format 
+        --Customer_Name, Company_Name, Total_Order_Amount 
+                
+                select 
+                c.customername  as Customer_Name,
+                c.companyname as Company_Name,
+                sum(o.total_price) as Total_Order_Amount
+                from customer c  
+                inner join orders o on c.customer_id=o.customer_id
+                group by c.customername , c.companyname
+                having sum(o.total_price)<5000
+
+        --n. Select all customers and display their total number of order. (Should display as 0 if a 
+        --customer has not made any orders) 
+            
+                select c.customername ,count(o.customer_id) as total_number_of_order
+                from orders o
+                right join customer c on o.customer_id =c.customer_id
+                group by o.customer_id ,customername
+
+                select * from customer
+
+    --f.Stored procedures  
+            --a. Select all Product_Name, Customer_Name, Company_Name, Order_Date  
+                create procedure sp_get_detailed_order_table
+                as
+                begin
+                    select * from detailed_order_table
+                end
+
+                exec sp_get_detailed_order_table
+
+            --b. Insert data to orders table. SP should except params @customerid, @productid, 
+            --@unitsordered, @orderdate 
+                
+                create procedure sp_add_new_order
+                        @customerid int, 
+                        @productid int, 
+                        @unitsordered int, 
+                        @orderdate datetime
+                    as
+                    begin
+                        insert into orders(
+                        customer_id,
+                        product_id,
+                        units_ordered,
+                        order_date)
+                        values(
+                            @customerid,
+                            @productid,						
+                            @unitsordered,
+                            @orderdate
+                        )
+                    end
+
+                    exec sp_add_new_order 
+                        @customerid = 1, 
+                        @productid = 1, 
+                        @unitsordered = 5, 
+                        @orderdate = '2025-12-24 14:00:00';
+
+                    select* from orders
+                
+            --c. Update data in product table. SP should except params @productid, , @unitsinstock 
+                create procedure sp_update_product_stock
+                @productid int,  
+                @unitsinstock int
+                as
+                begin
+                    update product
+                    set units_in_stock = @unitsinstock
+                    where product_id =@productid
+                end
+
+                select * from product
+                exec sp_update_product_stock 14,26
+            
+            --d. To update the unit_price of the product whose product_id is 1. If Unit_in_stock is greater 
+            --than 1000, then decrease by 10% else decrease by 5%(Use If Else statement in SP)
+
+                create procedure sp_update_unit_price_by_id
+                @productId int
+                as
+                begin
+                    declare @units int
+
+                    select @units = units_in_stock 
+                    from product
+                    where product_id=@productId
+
+                    if(@units >1000)
+                        begin
+                            update product
+                            set unit_price =unit_price*0.9
+                            where product_id=@productId
+                        end
+                    else
+                        begin
+                            update product
+                            set unit_price =unit_price*0.95
+                            where product_id=@productId
+                        end
+                end
+
+                exec sp_update_unit_price_by_id 1
+

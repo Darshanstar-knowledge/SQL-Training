@@ -1,0 +1,393 @@
+--SQL Assignment1 27
+
+    create database IT_company
+
+    --task -a
+        create table Department_Master (
+            department_id int identity(1,1) primary key,
+            department_code varchar(10),
+            department_Name varchar(255),
+            department_Location varchar(255),
+            department_Status bit
+        );
+
+    --task-b
+
+        insert into Department_Master (
+            department_code, 
+            department_Name, 
+            department_Location, 
+            department_Status 
+        )
+        values 
+            ( 'IT', 'Information Tech', 'Mysore', 1),
+            ('MAR', 'Marketing', 'Mysore', 1),
+            ('HR', 'Human Resource', 'Mysore', 1),
+            ('DEV', 'Development', 'Mysore', 1);
+
+    --task -c
+        create table Employee_Details (
+            staffid int identity(1,1) primary key,
+            firstname varchar(50),
+            lastname varchar(50),
+            mailid varchar(100),
+            reportingto int,
+            department_id int foreign key references Department_Master(department_id),
+            phone varchar(50),
+            mobilenumber varchar(50),
+            employedcountry varchar(50),
+            dateofjoining datetime,
+            city varchar(50),
+            salary numeric(10,2)
+        );
+
+    --task-d:
+        insert into employee_details (
+            firstname, 
+            lastname, 
+            mailid, 
+            reportingto, 
+            department_id, 
+            phone, 
+            mobilenumber, 
+            employedcountry, 
+            dateofjoining, 
+            city, 
+            salary
+        ) 
+        values 
+            ('Abishek', 'Kumar', 'abishek.k@company.com', 1, 1, '080-123456', '9876543210', 'India', '2025-01-15', 'Mysore', 45000.00),
+            ('Arjun', 'Verma', 'arjun.v@company.com', 1, 1, '080-223456', '9876543211', 'India', '2025-02-10', 'Mysore', 48000.00),
+            ('Nihir', 'A', 'nihir.a@company.com', 1, 1, '080-323456', '9876543212', 'India', '2025-03-05', 'Mysore', 42000.00),
+            ('Sohail', 'Z', 'sohail.z@company.com', 3, 2, '080-423456', '9876543213', 'India', '2025-04-12', 'Mysore', 55000.00),
+            ('Ravi', 'R', 'ravi.r@company.com', 3, 2, '080-523456', '9876543214', 'India', '2025-05-20', 'Mysore', 53000.00),
+            ('Aarav', 'Sharma', 'aarav.s@company.com', 1, 1, '080-623456', '9876543215', 'India', '2025-06-01', 'Bangalore', 60000.00),
+            ('Vihaan', 'Patel', 'vihaan.p@company.com', 4, 2, '080-723456', '9876543216', 'India', '2025-06-15', 'Bangalore', 58000.00),
+            ('Advik', 'Gupta', 'advik.g@company.com', 4, 3, '080-823456', '9876543217', 'India', '2025-07-01', 'Pune', 62000.00),
+            ('Reyansh', 'Singh', 'reyansh.s@company.com', 2, 4, '080-923456', '9876543218', 'India', '2025-07-15', 'Hyderabad', 65000.00),
+            ('Shaurya', 'Verma', 'shaurya.v@company.com', 2, 4, '080-023456', '9876543219', 'India', '2025-08-01', 'Chennai', 59000.00),
+            ('Aayansh', 'Mehta', 'aayansh.m@company.com', 1, 1, '080-113456', '9876543220', 'India', '2025-08-15', 'Mumbai', 70000.00),
+            ('Dhruv', 'Jain', 'dhruv.j@company.com', 3, 2, '080-213456', '9876543221', 'India', '2025-09-01', 'Delhi', 72000.00),
+            ('Ivaan', 'Bose', 'ivaan.b@company.com', 3, 3, '080-313456', '9876543222', 'India', '2025-09-15', 'Kolkata', 68000.00),
+            ('Riaan', 'Kapoor', 'riaan.k@company.com', 5, 4, '080-413456', '9876543223', 'India', '2025-10-01', 'Ahmedabad', 64000.00),
+            ('Arhan', 'Nair', 'arhan.n@company.com', 5, 1, '080-513456', '9876543224', 'India', '2025-10-15', 'Kochi', 66000.00);
+
+        
+        select * from Employee_Details
+
+    --questions:
+
+        --1. Select employee details whose department_Name =’ Marketing’ 
+            select e.* from Employee_Details e
+            left join Department_Master d on e.department_id=d.department_id
+            where d.department_Name='marketing'
+
+
+        --2. Update salary of employees whose dateofjoining is greater than 1/1/2008
+         
+            update employee_details
+            set salary = salary * 1.10
+            where dateofjoining > '2008-01-01';
+
+
+        --3.  Insert employee details to another table. 
+
+            select * 
+            into Employee_backup 
+            from Employee_Details;
+
+
+        --4.  Select all the employees where employee salary is greater than the maximum salary of department 
+        --‘Marketing’ 
+            select * 
+            from Employee_Details 
+            where salary>=(
+            select max(e.salary) 
+            from Employee_Details e
+            inner join Department_Master d on e.department_id=d.department_id
+            where d.department_Name='Marketing' 
+            )
+        
+
+        --5. find average salary of each department and display records in the format department_code,  
+        --Department_Name, Average Salary 
+            
+            select 
+                d.department_code as Department_code,
+                d.department_Name as Department_Name,
+                avg(e.salary) as Average_Salary
+            from Employee_Details e
+            inner join Department_Master d on e.department_id=d.department_id
+            group by e.department_id,d.department_code ,d.department_Name
+            
+        --6. Find the Max, min salary and display records in the format  
+        --staffid, firstname, lastname, salary 
+            select staffid, firstname, lastname, salary
+            from Employee_Details
+            where salary = (select max(salary) from Employee_Details)
+            or salary = (select min(salary) from Employee_Details)
+
+            
+        --7. Calculate DA (50% of salary), Professtional tax(5% of salary), Net Salary(salary + DA - Professtional 
+        --tax) 
+            select  (salary*0.5) as DA ,
+                (salary*0.05) as Professional_tax,
+                (salary+(salary*0.5)-(salary*0.05)) as Net_Salary
+            from Employee_Details
+
+
+        --8. Select departments having more than 2 employees  
+                
+                select department_Name
+                from Employee_Details e
+                inner join Department_Master d on e.department_id=d.department_id
+                group by e.department_id ,d.department_Name
+                having count(e.staffid)>2
+
+
+        --9. Alter table "Department_Master" to change the "department_Name" from varchar(20) to 
+        --varchar(40) 
+            
+            alter table Department_Master
+            alter column department_Name varchar(40)
+
+
+        --10.  Alter table to add a column "Department_Manager" to the "Department_Master" table 
+            
+            alter table Department_Master 
+            add Department_Manager varchar(100) 
+
+            select * from Department_Master
+
+
+        --11.  Alter table to drop the column "Department_Manager" to the "Department_Master" table 
+            alter table Department_Master 
+            drop column Department_Manager 
+
+            select * from Department_Master
+
+
+        --12.  update employee set salary = salary + 1000 when dateofjoining is between '1/1/2005' to '1/1/2010' 
+                update Employee_Details
+                set salary= salary+1000
+                where dateofjoining between '2005-01-01' and '2010-01-01'
+
+
+        --13.  Delete records from "Department_Master" where department_Status = 2 
+                
+                delete from Department_Master
+                where department_Status=2
+
+                select * from Department_Master
+
+
+        --14.  Display employee name and his/her manager name. 
+                select 
+                    CONCAT_WS(' ',e1.firstname , e1.lastname) as Employee_Name,
+                    CONCAT_WS(' ',e2.firstname , e2.lastname) as Manager_Name
+                from Employee_Details e1
+                inner join Employee_Details e2 on e1.reportingto = e2.staffid;
+
+
+        --15.  Select all employee whose city is same as department_Location.
+
+                select e.* from Employee_Details e
+                inner join Department_Master d on e.department_id=d.department_id
+                where e.city=d.department_Location
+
+    --stored procedres
+            
+        --a. To get the details of the all the employees 
+            create procedure sp_get_all_employees
+            as
+            begin
+                select * from Employee_Details 
+            end;
+
+
+            exec sp_get_all_employees
+
+        --b. To get all the details of a department 
+            create procedure sp_get_all_departments
+            as
+            begin
+                select * from Department_Master 
+            end;
+
+            exec sp_get_all_departments
+
+        --c. Adding a new Department to the Department_Master table. The SP should accept parameters 
+        --@DeptCode, @DeptName, @DeptLocation and @Status. 
+            
+            exec sp_help 'Department_Master'
+
+            create procedure sp_add_new_department
+            @DeptCode varchar(10), 
+            @DeptName varchar(40),
+            @DeptLocation varchar(255),
+            @Status bit
+            as
+            begin
+                insert into Department_Master(
+                department_code,
+                department_Name,
+                department_Location,
+                department_Status
+                )
+                values(
+                @DeptCode,
+                @DeptName,
+                @DeptLocation,
+                @Status
+                )
+            end;
+
+            exec sp_add_new_department 'FIN', 'Finance and Accounts', 'Bengaluru', 1;
+            exec sp_get_all_departments
+
+
+        --d. Adding a new Employee. The SP should accept parameters @firstname, @lastname, @mailed, 
+        --@reportingto, @department_code, @phone, @mobilenumber,@ employedcountry, 
+        --@dateofjoining,@city,@salary. The Sp should return The Employee ID (staffed) 
+            exec sp_help 'Employee_Details'
+
+            create procedure sp_add_new_employee
+                @firstname varchar(50), 
+                @lastname varchar(50), 
+                @mailid varchar(100), 
+                @reportingto int, 
+                @department_code int, 
+                @phone varchar(50), 
+                @mobilenumber varchar(50),
+                @employedcountry varchar(50), 
+                @dateofjoining datetime,
+                @city varchar(50),
+                @salary numeric(10,2)
+            as
+            begin
+                insert into Employee_Details(
+                firstname, 
+                lastname, 
+                mailid, 
+                reportingto, 
+                department_id, 
+                phone, 
+                mobilenumber, 
+                employedcountry, 
+                dateofjoining, 
+                city, 
+                salary
+                )
+                values(
+                @firstname, 
+                @lastname , 
+                @mailid , 
+                @reportingto, 
+                @department_code, 
+                @phone , 
+                @mobilenumber ,
+                @employedcountry , 
+                @dateofjoining,
+                @city ,
+                @salary 
+                )
+            end;
+
+            exec sp_add_new_employee 
+            'Sonu', 'Patan', 'john.doe@email.com', 1, 1, 
+            '080-111', '9998887776', 'India', '2025-12-23', 
+            'Mysore', 85000.00;
+
+            exec sp_get_all_employees
+            
+
+        --e. Updating the Employee details. The SP should accept parameters @staffid, @firstname, 
+        --@lastname, @mailed, @reportingto, @department_code, @phone, 
+        --@mobilenumber,@employedcountry, @dateofjoining,@city,@salary. 
+            create procedure sp_update_employee_details
+                @staffid int,
+                @firstname varchar(50), 
+                @lastname varchar(50), 
+                @mailid varchar(100), 
+                @reportingto int, 
+                @department_code int, 
+                @phone varchar(50), 
+                @mobilenumber varchar(50),
+                @employedcountry varchar(50), 
+                @dateofjoining datetime,
+                @city varchar(50),
+                @salary numeric(10,2)
+            as
+            begin
+                update Employee_Details
+                set 
+                    firstname = @firstname,
+                    lastname = @lastname,
+                    mailid = @mailid,
+                    reportingto = @reportingto,
+                    department_id = @department_code, 
+                    phone = @phone,
+                    mobilenumber = @mobilenumber,
+                    employedcountry = @employedcountry,
+                    dateofjoining = @dateofjoining,
+                    city = @city,
+                    salary = @salary
+                where staffid = @staffid;
+            end;
+
+            exec sp_update_employee_details 1, 'Abishek', 'Kumar', 'abi.k@newmail.com',
+                                            1, 1, '080-999', '9876543210', 'India', 
+                                            '2019-01-15', 'Bengaluru', 76000.00;
+
+            exec sp_get_all_employees
+            
+
+        --f. To update the salary of employee with staffid 1.condition for updating is  
+        --  -  If work experience is greater than 3 year, then give a hike of 20% 
+        --  - Else  if less than 3 years, then give a hike of 10% 
+        --(Use if – else statement) 
+
+            create procedure sp_salary_hike_updates_by_id
+            @staffid int
+            as
+            begin
+                declare @experience int;
+                declare @sid int = @staffid; 
+
+                select @experience = year(getdate()) - year(dateofjoining) 
+                from Employee_Details 
+                where staffid = @sid;
+
+                if (@experience >= 3)
+                begin
+                    update Employee_Details
+                    set salary = salary * 1.20 
+                    where staffid = @sid;
+                end
+
+                else
+                begin
+                    update Employee_Details
+                    set salary = salary * 1.10 
+                    where staffid = @sid;
+                end
+
+            end;
+
+            exec sp_salary_hike_updates_by_id 1
+
+            exec sp_get_all_employees
+            
+
+
+        --g. To display Employee Name , years of experience   
+
+            create procedure sp_employee_experience
+            as
+            begin
+                select CONCAT_WS(' ',firstname ,lastname) as Employee_name ,
+                (year(getdate())-year(dateofjoining)) as years_of_experience
+                from Employee_Details
+            end
+
+            exec sp_employee_experience

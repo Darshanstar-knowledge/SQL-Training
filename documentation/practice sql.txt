@@ -1,0 +1,168 @@
+--creating a DB:
+	create database school_db
+
+
+--use /changing to particular database:
+	use school_db
+
+
+--checking the current db:
+	select DB_NAME()
+
+
+-- Creating a Table:
+	create table students(
+		student_id int primary Key,
+		student_name varchar(20) not null,
+		student_class int, 
+		student_age int
+	)
+
+
+--Show Table description:
+	EXEC sp_help 'students'
+
+
+--Inserting data into the db:(Create Operation in CRUD)
+	insert into students values
+	(1,'sonu',9,14),
+	(2,'abhi',10 , 15),
+	(3,'aravind',9,14),
+	(4,'sai nadh',8 ,13)
+
+
+--getting all data from table:(Retrieve opeartion in CRUD)
+	select * from students
+
+
+--getting single column from table:
+	select student_name from students
+
+
+--getting multiple columns from table:
+	select student_name , student_class from students
+
+
+--getting the data of the row :
+	SELECT * FROM students 
+	WHERE  student_id=3
+
+--getting the particular column of the row :
+	SELECT student_name FROM students 
+	WHERE  student_id=3
+
+
+--updating the data from the table using where clause
+	update students 
+	set student_name='Abhijith'
+	where student_id=2
+
+
+-- delete the data from the tabele with condition:
+	delete from students
+	where student_id=4
+
+
+--truncating the whole table
+	truncate table students
+
+--creating table with constraint PK and Not Null:
+	CREATE TABLE teachers (
+	teacher_id INT PRIMARY KEY,
+	teacher_name VARCHAR(50) NOT NULL,
+	teacher_subject VARCHAR(50) Unique,
+
+	);
+
+--checking the table specifications:
+	EXEC sp_help 'teachers'
+
+--creating a table with all the constraints:
+	Create table account (
+	id INT identity(1,1) Primary key,
+	full_name VARCHAR(100) Not null,
+	email VARCHAR(100) Unique,
+	created_at DATETIME DEFAULT GETDATE()
+	);
+
+--checking all the tables in the database
+	select * from sys.tables
+
+--filling the data in the table:
+	INSERT INTO account (full_name, email)
+	VALUES
+	('Alice Johnson', 'alice.j@example.com'),
+	('Bob Smith', 'bob.s@example.com'),
+	('Charlie Brown', 'charlie.b@example.com'),
+	('Diana Prince', 'diana.p@example.com'),
+	('Ethan Hunt', 'ethan.h@example.com'),
+	('Fiona Glenanne', 'fiona.g@example.com'),
+	('George Costanza', 'george.c@example.com'),
+	('Hannah Montana', 'hannah.m@example.com'),
+	('Ian Malcolm', 'ian.m@example.com'),
+	('Jenna Maroney', 'jenna.m@example.com');
+
+--getting all the data from the table:
+	select * from account
+
+
+--using where clause :
+	SELECT * FROM students WHERE student_class = 9;
+
+	select * from account where id%2=0 
+	select * from account where id+2=4
+	select * from account where (id-2)%2!=0
+
+
+--using distinct clause:
+	select distinct student_class from students
+
+--using order clause:
+	SELECT distinct student_class FROM students ORDER BY student_class 
+	SELECT student_class FROM students ORDER BY student_class 
+
+	SELECT student_class , student_name FROM students ORDER BY student_class , student_name
+
+	SELECT student_class FROM students ORDER BY student_class desc
+
+ --using LIKE clause:
+	select * from account where full_name like '%oh%'
+	select * from account where full_name like '_l%'
+	select * from account where full_name like '[A,B]%'
+	select * from account where full_name like '%[a,e]'
+
+ --using Top clause:
+	SELECT TOP 2 * FROM students;
+	SELECT TOP 2 * FROM students order by student_age desc
+
+ --using AND logical operator
+	SELECT * FROM students WHERE student_class>8 AND student_name like'%a%'
+
+ --using OR logical operator
+	SELECT * FROM students WHERE student_class>8 OR student_name ='kishore'
+
+ --using IN operator:
+	select * from students where student_class IN (8,10,12)
+	
+ --using BETWEEN Operator:
+	select * from students where student_class between 9 and 12  
+
+ --using not in operator:
+	SELECT * FROM students WHERE student_class NOT IN (9, 10, 12);
+
+ --using case operator:
+	select student_name,
+		case
+			when student_age=15 then 'Not Nibba'
+			when student_age=14 then 'Medium Nibba'
+			else 'Nibba'
+		end as student_maturity
+	from students 
+
+ --using aggregate functions:
+	select count(student_class) from students
+	select max(student_class) from students
+	select min(student_name) from students
+	select avg(student_class) from students
+	select sum(student_class) from students
+
